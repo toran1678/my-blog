@@ -2,26 +2,28 @@
 
 import { useState, useEffect } from "react"
 import { Link, useLocation, useNavigate } from "react-router-dom"
-import { getPosts } from "../../utils/markdownLoader"
+import { getPosts, getCachedPosts } from "../../utils/markdownLoader"
 import { ThumbnailPlaceholder } from "../ImagePlaceholder/ImagePlaceholder"
 import TagFilter from "../TagFilter/TagFilter"
 import styles from "./PostList.module.css"
 
 export default function PostList() {
+  const initialPosts = getCachedPosts()
   const location = useLocation()
   const navigate = useNavigate()
-  const [posts, setPosts] = useState([])
-  const [filteredPosts, setFilteredPosts] = useState([])
+  const [posts, setPosts] = useState(initialPosts || [])
+  const [filteredPosts, setFilteredPosts] = useState(initialPosts || [])
   const [allTags, setAllTags] = useState([])
   const [currentPage, setCurrentPage] = useState(1)
   const pageSize = 6
   const [selectedTag, setSelectedTag] = useState(null)
   const [selectedCategory, setSelectedCategory] = useState("전체")
   const categories = ["전체", "개발", "일상", "알고리즘"]
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(!initialPosts)
   const [imageErrors, setImageErrors] = useState({})
 
   useEffect(() => {
+    if (getCachedPosts()) return
     const loadPosts = async () => {
       try {
         const postData = await getPosts()
@@ -165,12 +167,7 @@ export default function PostList() {
   }
 
   if (loading) {
-    return (
-      <div className={styles.loadingContainer}>
-        <div className={styles.loadingSpinner}></div>
-        <p>게시글을 불러오는 중...</p>
-      </div>
-    )
+    return <div className={styles.postsContainer} style={{ minHeight: "65vh" }} aria-busy="true" />
   }
 
   return (

@@ -45,55 +45,135 @@
 /* ── Section spacing ── */
 .section {
   margin-bottom: 4rem;
+  scroll-margin-top: calc(var(--nav) + 20px);
 }
 
 /* ═══════════════════════════
    Hero
 ═══════════════════════════ */
 .hero {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 310px;
   align-items: center;
   gap: 3.5rem;
-  padding: 4rem 0 4.5rem;
-  margin-bottom: 2rem;
-}
-
-.heroImageWrap {
-  flex-shrink: 0;
-  width: 280px;
-  height: 320px;
-  border-radius: 24px;
-  overflow: hidden;
-  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.14);
-  background: linear-gradient(135deg, #e8f4fd, #d1ecf9);
-}
-
-.heroImage {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
+  padding: 4rem 0 3.75rem;
+  margin-bottom: 2.5rem;
+  border-bottom: 1px solid var(--line);
 }
 
 .heroContent {
-  flex: 1;
+  max-width: 680px;
+}
+
+.heroIndexCard {
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--p-card);
+  overflow: hidden;
+}
+
+.indexHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.7rem 1rem;
+  background: var(--p-surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.indexTitle {
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--p-muted);
+}
+
+.indexCount {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--p-muted);
+}
+
+.indexList {
+  display: flex;
+  flex-direction: column;
+  padding: 0.35rem;
+}
+
+.indexItem {
+  display: grid;
+  grid-template-columns: 28px 1fr auto;
+  align-items: center;
+  gap: 0.55rem;
+  width: 100%;
+  padding: 0.58rem 0.7rem;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 140ms var(--ease);
+}
+
+.indexItem:hover {
+  background: var(--p-surface);
+}
+
+.indexNum {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--p-accent);
+  font-weight: 600;
+}
+
+.indexLabel {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--p-ink);
+}
+
+.indexMeta {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--p-muted);
+}
+
+.indexFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.65rem 1rem;
+  border-top: 1px solid var(--line);
+  background: var(--p-surface);
+}
+
+.indexFooterLink {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--p-link);
+  text-decoration: none;
+}
+
+.indexFooterLink:hover {
+  text-decoration: underline;
 }
 
 .heroLabel {
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   font-weight: 700;
   letter-spacing: 0.12em;
   color: var(--primary-color);
   text-transform: uppercase;
-  margin: 0 0 0.8rem;
+  margin: 0 0 0.9rem;
 }
 
 .heroHeadline {
-  font-size: 2.6rem;
+  font-size: clamp(2.1rem, 3.6vw, 2.85rem);
   font-weight: 900;
-  line-height: 1.25;
+  line-height: 1.24;
   color: var(--secondary-color);
-  margin: 0 0 1rem;
+  margin: 0 0 1.15rem;
 }
 
 .heroAccent {
@@ -101,9 +181,9 @@
 }
 
 .heroDesc {
-  font-size: 1rem;
+  font-size: 1.03rem;
   color: var(--text-light);
-  line-height: 1.8;
+  line-height: 1.85;
   margin: 0 0 2rem;
 }
 
@@ -577,11 +657,6 @@ html.dark-theme .skillItem:hover,
   background: rgba(52, 152, 219, 0.15) !important;
 }
 
-html.dark-theme .heroImageWrap,
-[data-theme="dark"] .heroImageWrap {
-  background: rgba(255, 255, 255, 0.05) !important;
-}
-
 html.dark-theme .heroBtnEmail,
 [data-theme="dark"] .heroBtnEmail {
   background: rgba(255, 255, 255, 0.08) !important;
@@ -620,6 +695,11 @@ html.dark-theme .certIssuer,
    Responsive
 ═══════════════════════════ */
 @media (max-width: 900px) {
+  .hero {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
   .skillsGrid,
   .projectsGrid,
   .bioGrid,
@@ -630,16 +710,8 @@ html.dark-theme .certIssuer,
 
 @media (max-width: 768px) {
   .hero {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 2rem;
-    padding: 2.5rem 0 3rem;
-  }
-
-  .heroImageWrap {
-    width: 100%;
-    height: 260px;
-    border-radius: 18px;
+    padding: 2.5rem 0 2.75rem;
+    margin-bottom: 2rem;
   }
 
   .heroHeadline {
@@ -660,9 +732,5 @@ html.dark-theme .certIssuer,
 @media (max-width: 480px) {
   .heroHeadline {
     font-size: 1.7rem;
-  }
-
-  .heroImageWrap {
-    height: 220px;
   }
 }

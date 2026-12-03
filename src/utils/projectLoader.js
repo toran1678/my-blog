@@ -1,5 +1,7 @@
 // 프로젝트 데이터를 불러오는 유틸리티 함수
-import { getProjects, getProjectBySlug } from "./markdownLoader"
+import { getProjects, getProjectBySlug, getCachedProjects, getCachedProjectBySlug } from "./markdownLoader"
+
+export { getCachedProjects, getCachedProjectBySlug }
 
 // 모든 프로젝트 가져오기
 export const getAllProjects = async () => {

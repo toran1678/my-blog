@@ -2,20 +2,33 @@
 
 import { useState, useEffect, useRef } from "react"
 import { useParams, Link } from "react-router-dom"
-import { getPosts } from "../../utils/markdownLoader"
+import { getPosts, getPostBySlug, getCachedPosts, getCachedPostBySlug } from "../../utils/markdownLoader"
 import MarkdownRenderer from "../MarkdownRenderer/MarkdownRenderer"
 import TableOfContents from "../TableOfContents/TableOfContents"
 import Utterances from "../Comments/Utterances"
 import { useTheme } from "../../contexts/ThemeContext"
 import styles from "./PostDetail.module.css"
 
+function getAdjacentPosts(posts, slug) {
+  const index = posts.findIndex((p) => p.slug === slug)
+  if (index === -1) return { current: null, prev: null, next: null }
+  return {
+    current: posts[index],
+    prev: index + 1 < posts.length ? posts[index + 1] : null,
+    next: index - 1 >= 0 ? posts[index - 1] : null,
+  }
+}
+
 export default function PostDetail() {
   const { slug } = useParams()
   const { theme } = useTheme()
-  const [post, setPost] = useState(null)
-  const [prevPost, setPrevPost] = useState(null) // 이전 글(더 오래된 글)
-  const [nextPost, setNextPost] = useState(null) // 다음 글(더 최신 글)
-  const [loading, setLoading] = useState(true)
+  const cachedPosts = getCachedPosts()
+  const initialAdj = cachedPosts ? getAdjacentPosts(cachedPosts, slug) : null
+  const initialPost = initialAdj?.current || getCachedPostBySlug(slug)
+  const [post, setPost] = useState(initialPost)
+  const [prevPost, setPrevPost] = useState(initialAdj?.prev || null) // 이전 글(더 오래된 글)
+  const [nextPost, setNextPost] = useState(initialAdj?.next || null) // 다음 글(더 최신 글)
+  const [loading, setLoading] = useState(!initialPost)
   const [error, setError] = useState(null)
   const contentRef = useRef(null)
   const heroRef = useRef(null)
@@ -30,35 +43,66 @@ export default function PostDetail() {
   }
 
   useEffect(() => {
+    let cancelled = false
+
     const loadPost = async () => {
       try {
-        const posts = await getPosts() // 날짜 기준 내림차순
-        const index = posts.findIndex((p) => p.slug === slug)
-
-        if (index === -1) {
-          setError("포스트를 찾을 수 없습니다.")
-          setPost(null)
-          setPrevPost(null)
-          setNextPost(null)
+        setError(null)
+        const cachedList = getCachedPosts()
+        if (cachedList) {
+          const adj = getAdjacentPosts(cachedList, slug)
+          if (!adj.current) {
+            setError("포스트를 찾을 수 없습니다.")
+            setPost(null)
+            setPrevPost(null)
+            setNextPost(null)
+          } else {
+            setPost(adj.current)
+            setPrevPost(adj.prev)
+            setNextPost(adj.next)
+          }
+          setLoading(false)
           return
         }
 
-        const current = posts[index]
-        setPost(current)
+        const singleCached = getCachedPostBySlug(slug)
+        if (singleCached) {
+          setPost(singleCached)
+          setLoading(false)
+        } else {
+          setLoading(true)
+          const single = await getPostBySlug(slug)
+          if (cancelled) return
+          if (!single) {
+            setError("포스트를 찾을 수 없습니다.")
+            setPost(null)
+            setLoading(false)
+            return
+          }
+          setPost(single)
+          setLoading(false)
+        }
 
-        // posts는 최신 -> 과거 순
-        // 이전 글: 더 오래된 글(인덱스 + 1), 다음 글: 더 최신 글(인덱스 - 1)
-        setPrevPost(index + 1 < posts.length ? posts[index + 1] : null)
-        setNextPost(index - 1 >= 0 ? posts[index - 1] : null)
+        const posts = await getPosts()
+        if (cancelled) return
+        const adj = getAdjacentPosts(posts, slug)
+        if (adj.current) {
+          setPrevPost(adj.prev)
+          setNextPost(adj.next)
+        }
       } catch (err) {
-        console.error("포스트를 불러오는 중 오류가 발생했습니다:", err)
-        setError("포스트를 불러오는 중 오류가 발생했습니다.")
-      } finally {
-        setLoading(false)
+        if (!cancelled) {
+          console.error("포스트를 불러오는 중 오류가 발생했습니다:", err)
+          setError("포스트를 불러오는 중 오류가 발생했습니다.")
+          setLoading(false)
+        }
       }
     }
 
     loadPost()
+    return () => {
+      cancelled = true
+    }
   }, [slug])
 
   // 페이지 로드 시 스크롤 맨 위로
@@ -101,12 +145,7 @@ export default function PostDetail() {
   }, [post])
 
   if (loading) {
-    return (
-      <div className={styles.loadingContainer}>
-        <div className={styles.loadingSpinner}></div>
-        <p>포스트를 불러오는 중...</p>
-      </div>
-    )
+    return <div className={styles.postDetail} style={{ minHeight: "65vh" }} aria-busy="true" />
   }
 
   if (error) {

@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react"
+import { Link } from "react-router-dom"
 import PropTypes from "prop-types"
 import styles from "./Intro.module.css"
 
@@ -162,6 +163,13 @@ const certifications = [
   { name: "컴퓨터활용능력 2급", issuer: "대한상공회의소", date: "2018.10", Icon: CertBadgeIcon },
 ]
 
+const sectionIndex = [
+  { id: "skills", num: "01", label: "Skills", meta: `${Object.keys(skills).length} areas` },
+  { id: "projects", num: "02", label: "Projects", meta: `${projects.length} items` },
+  { id: "education", num: "03", label: "Education", meta: `${educations.length} records` },
+  { id: "certification", num: "04", label: "Certification", meta: `${certifications.length} items` },
+]
+
 function SectionTitle({ children }) {
   return (
     <div className={styles.sectionTitleWrap}>
@@ -197,21 +205,17 @@ export default function Intro() {
     if (el && !sectionRefs.current.includes(el)) sectionRefs.current.push(el)
   }
 
+  const scrollToSection = (id) => {
+    const target = document.getElementById(id)
+    if (target) {
+      target.scrollIntoView({ behavior: "smooth", block: "start" })
+    }
+  }
+
   return (
     <div className={styles.introContainer}>
       {/* ── Hero ── */}
       <section className={styles.hero} ref={addRef}>
-        <div className={styles.heroImageWrap}>
-          <img
-            src="/my-blog/images/profile.png"
-            alt="프로필 이미지"
-            className={styles.heroImage}
-            onError={(e) => {
-              e.target.onerror = null
-              e.target.src = "https://via.placeholder.com/400x400?text=Profile"
-            }}
-          />
-        </div>
         <div className={styles.heroContent}>
           <p className={styles.heroLabel}>FULL STACK DEVELOPER</p>
           <h1 className={styles.heroHeadline}>
@@ -219,7 +223,7 @@ export default function Intro() {
             <span className={styles.heroAccent}>가장 빠른 길이다.</span>
           </h1>
           <p className={styles.heroDesc}>
-            완벽한 지도를 가지고 출발하기보다, 일단 시작하고 문제를 마주하며 길을 찾아가는 개발자입니다.
+            완벽한 지도를 가지고 출발하기보다, 일단 시작하고 문제를 마주하며 길을 찾아가는 개발자입니다.<br />
             끊임없이 시도하고 수정하는 <strong>실행</strong>이 결국 가장 빠른 해결책임을 경험으로 배웠습니다.
           </p>
           <div className={styles.heroLinks}>
@@ -256,12 +260,39 @@ export default function Intro() {
             </a>
           </div>
         </div>
+
+        <aside className={styles.heroIndexCard} aria-label="페이지 목차">
+          <div className={styles.indexHeader}>
+            <span className={styles.indexTitle}>On this page</span>
+            <span className={styles.indexCount}>About</span>
+          </div>
+          <nav className={styles.indexList}>
+            {sectionIndex.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className={styles.indexItem}
+                onClick={() => scrollToSection(item.id)}
+              >
+                <span className={styles.indexNum}>{item.num}</span>
+                <span className={styles.indexLabel}>{item.label}</span>
+                <span className={styles.indexMeta}>{item.meta}</span>
+              </button>
+            ))}
+          </nav>
+          <div className={styles.indexFooter}>
+            <Link to="/projects" className={styles.indexFooterLink}>
+              프로젝트 글 →
+            </Link>
+            <Link to="/posts" className={styles.indexFooterLink}>
+              포스트 →
+            </Link>
+          </div>
+        </aside>
       </section>
 
-
-
       {/* ── Skills ── */}
-      <section className={styles.section} ref={addRef}>
+      <section id="skills" className={styles.section} ref={addRef}>
         <SectionTitle>Skills</SectionTitle>
         <div className={styles.skillsGrid}>
           {Object.entries(skills).map(([category, items]) => (
@@ -286,7 +317,7 @@ export default function Intro() {
       </section>
 
       {/* ── Projects ── */}
-      <section className={styles.section} ref={addRef}>
+      <section id="projects" className={styles.section} ref={addRef}>
         <SectionTitle>Projects</SectionTitle>
         <div className={styles.projectsGrid}>
           {projects.map((p) => (
@@ -310,7 +341,7 @@ export default function Intro() {
       </section>
 
       {/* ── Education ── */}
-      <section className={styles.section} ref={addRef}>
+      <section id="education" className={styles.section} ref={addRef}>
         <SectionTitle>Education</SectionTitle>
         <div className={styles.eduTimeline}>
           {educations.map((e) => (
@@ -338,7 +369,7 @@ export default function Intro() {
       </section>
 
       {/* ── Certification ── */}
-      <section className={styles.section} ref={addRef}>
+      <section id="certification" className={styles.section} ref={addRef}>
         <SectionTitle>Certification</SectionTitle>
         <div className={styles.certGrid}>
           {certifications.map((c) => (

@@ -17,14 +17,7 @@ export default function SearchPage() {
   }, [query, isLoading, search]); // Removed 'search' dependency to prevent infinite loops if hook recreate
 
   if (isLoading) {
-    return (
-      <div className={styles.searchPageContainer}>
-        <div className={styles.loadingContainer}>
-          <div className={styles.loader}></div>
-          <p>검색 결과를 불러오는 중...</p>
-        </div>
-      </div>
-    );
+    return <div className={styles.searchPageContainer} style={{ minHeight: '65vh' }} aria-busy="true" />;
   }
 
   const hasResults = results.posts.length > 0 || results.projects.length > 0;

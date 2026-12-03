@@ -1,13 +1,16 @@
 import { useState, useEffect, useCallback } from 'react';
-import { getPosts } from '../utils/markdownLoader';
-import { getAllProjects } from '../utils/projectLoader';
+import { getPosts, getCachedPosts } from '../utils/markdownLoader';
+import { getAllProjects, getCachedProjects } from '../utils/projectLoader';
 
 export function useGlobalSearch() {
-  const [allPosts, setAllPosts] = useState([]);
-  const [allProjects, setAllProjects] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const cachedPosts = getCachedPosts();
+  const cachedProjects = getCachedProjects();
+  const [allPosts, setAllPosts] = useState(cachedPosts || []);
+  const [allProjects, setAllProjects] = useState(cachedProjects || []);
+  const [isLoading, setIsLoading] = useState(!(cachedPosts && cachedProjects));
 
   useEffect(() => {
+    if (getCachedPosts() && getCachedProjects()) return;
     async function fetchData() {
       try {
         const [postsData, projectsData] = await Promise.all([

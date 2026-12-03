@@ -7,6 +7,25 @@
   color: var(--p-ink);
 }
 
+/* 상단 얇은 페이지 전환 프로그레스 바 */
+.topProgressTrack {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 250;
+  pointer-events: none;
+  transition: opacity 200ms var(--ease);
+}
+
+.topProgressBar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--p-accent), var(--p-link));
+  transition: width 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: 0 0 8px color-mix(in oklab, var(--p-accent) 45%, transparent);
+}
+
 /* Fixed, opaque navigation bar with 1px hairline from first paint */
 .header {
   position: fixed;

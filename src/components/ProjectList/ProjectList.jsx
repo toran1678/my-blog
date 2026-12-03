@@ -2,19 +2,30 @@
 
 import { useState, useEffect } from "react"
 import { useLocation, useNavigate } from "react-router-dom"
-import { getProjects } from "../../utils/markdownLoader"
+import { getProjects, getCachedProjects } from "../../utils/markdownLoader"
 import TagFilter from "../TagFilter/TagFilter"
 import ProjectCard from "../ProjectCard/ProjectCard"
 import styles from "./ProjectList.module.css"
 
+const extractUniqueTags = (projectData) => {
+  const tags = new Set()
+  projectData.forEach((project) => {
+    if (project.tags && Array.isArray(project.tags)) {
+      project.tags.forEach((tag) => tags.add(tag))
+    }
+  })
+  return Array.from(tags).sort()
+}
+
 export default function ProjectList() {
+  const initialProjects = getCachedProjects()
   const location = useLocation()
   const navigate = useNavigate()
-  const [projects, setProjects] = useState([])
-  const [filteredProjects, setFilteredProjects] = useState([])
-  const [loading, setLoading] = useState(true)
+  const [projects, setProjects] = useState(initialProjects || [])
+  const [filteredProjects, setFilteredProjects] = useState(initialProjects || [])
+  const [loading, setLoading] = useState(!initialProjects)
   const [selectedTag, setSelectedTag] = useState(null)
-  const [allTags, setAllTags] = useState([])
+  const [allTags, setAllTags] = useState(() => (initialProjects ? extractUniqueTags(initialProjects) : []))
   const [currentPage, setCurrentPage] = useState(1)
   const pageSize = 6
 
@@ -30,19 +41,12 @@ export default function ProjectList() {
   }, [location.search])
 
   useEffect(() => {
+    if (getCachedProjects()) return
     const loadProjects = async () => {
       try {
         const projectData = await getProjects()
         setProjects(projectData)
-
-        // 모든 프로젝트에서 고유한 태그 추출
-        const tags = new Set()
-        projectData.forEach((project) => {
-          if (project.tags && Array.isArray(project.tags)) {
-            project.tags.forEach((tag) => tags.add(tag))
-          }
-        })
-        setAllTags(Array.from(tags).sort())
+        setAllTags(extractUniqueTags(projectData))
       } catch (error) {
         console.error("프로젝트를 불러오는 중 오류가 발생했습니다:", error)
       } finally {
@@ -126,12 +130,7 @@ export default function ProjectList() {
   }
 
   if (loading) {
-    return (
-      <div className={styles.loadingContainer}>
-        <div className={styles.loadingSpinner}></div>
-        <p>프로젝트를 불러오는 중...</p>
-      </div>
-    )
+    return <div className={styles.projectsContainer} style={{ minHeight: "65vh" }} aria-busy="true" />
   }
 
   return (

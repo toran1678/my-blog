@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from "react"
 import { useParams, Link, useNavigate } from "react-router-dom"
-import { getProjectById, getRelatedProjects } from "../../utils/projectLoader"
+import { getProjectById, getRelatedProjects, getCachedProjects, getCachedProjectBySlug } from "../../utils/projectLoader"
 import MarkdownRenderer from "../MarkdownRenderer/MarkdownRenderer"
 import TableOfContents from "../TableOfContents/TableOfContents"
 import { CoverPlaceholder } from "../ImagePlaceholder/ImagePlaceholder"
@@ -10,12 +10,24 @@ import ImageLightbox from "../ImageLightbox/ImageLightbox"
 import { useTheme } from "../../contexts/ThemeContext"
 import styles from "./ProjectDetail.module.css"
 
+function computeRelated(allProjects, currentProject, currentId, count = 3) {
+  if (!allProjects || !currentProject?.tags?.length) return []
+  return allProjects
+    .filter((p) => p.slug !== currentId)
+    .filter((p) => p.tags && p.tags.some((tag) => currentProject.tags.includes(tag)))
+    .slice(0, count)
+}
+
 export default function ProjectDetail() {
   const { id } = useParams()
   const navigate = useNavigate()
-  const [project, setProject] = useState(null)
-  const [relatedProjects, setRelatedProjects] = useState([])
-  const [loading, setLoading] = useState(true)
+  const cachedProject = getCachedProjectBySlug(id)
+  const cachedAllProjects = getCachedProjects()
+  const [project, setProject] = useState(cachedProject)
+  const [relatedProjects, setRelatedProjects] = useState(() =>
+    cachedProject && cachedAllProjects ? computeRelated(cachedAllProjects, cachedProject, id, 3) : []
+  )
+  const [loading, setLoading] = useState(!cachedProject)
   const [error, setError] = useState(null)
   const [imageError, setImageError] = useState(false)
   const [coverZoomOpen, setCoverZoomOpen] = useState(false)
@@ -26,24 +38,45 @@ export default function ProjectDetail() {
   const heroEndRef = useRef(null)
 
   useEffect(() => {
+    let cancelled = false
+
     const loadProject = async () => {
       try {
-        setLoading(true)
-        const projectData = await getProjectById(id)
-        setProject(projectData)
+        setError(null)
+        setImageError(false)
+        const cached = getCachedProjectBySlug(id)
+        const cachedAll = getCachedProjects()
 
-        // 관련 프로젝트 불러오기
+        if (cached) {
+          setProject(cached)
+          setLoading(false)
+          if (cachedAll) {
+            setRelatedProjects(computeRelated(cachedAll, cached, id, 3))
+            return
+          }
+        } else {
+          setLoading(true)
+          const projectData = await getProjectById(id)
+          if (cancelled) return
+          setProject(projectData)
+          setLoading(false)
+        }
+
         const related = await getRelatedProjects(id, 3)
-        setRelatedProjects(related)
+        if (!cancelled) setRelatedProjects(related)
       } catch (err) {
-        console.error("프로젝트를 불러오는 중 오류가 발생했습니다:", err)
-        setError("프로젝트를 찾을 수 없습니다.")
-      } finally {
-        setLoading(false)
+        if (!cancelled) {
+          console.error("프로젝트를 불러오는 중 오류가 발생했습니다:", err)
+          setError("프로젝트를 찾을 수 없습니다.")
+          setLoading(false)
+        }
       }
     }
 
     loadProject()
+    return () => {
+      cancelled = true
+    }
   }, [id])
 
   // 페이지 로드 시 스크롤 맨 위로
@@ -92,12 +125,7 @@ export default function ProjectDetail() {
   }
 
   if (loading) {
-    return (
-      <div className={styles.loadingContainer}>
-        <div className={styles.loadingSpinner}></div>
-        <p>프로젝트를 불러오는 중...</p>
-      </div>
-    )
+    return <div className={styles.projectDetail} style={{ minHeight: "65vh" }} aria-busy="true" />
   }
 
   if (error) {

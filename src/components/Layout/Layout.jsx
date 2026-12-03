@@ -1,10 +1,76 @@
 "use client"
 
 import { Outlet, Link, useLocation } from "react-router-dom"
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
 import ThemeToggle from "../ThemeToggle/ThemeToggle"
 import HeaderSearch from "../Search/HeaderSearch"
+import { subscribeLoading } from "../../utils/markdownLoader"
 import styles from "./Layout.module.css"
+
+function TopProgressBar() {
+  const location = useLocation()
+  const [progress, setProgress] = useState(0)
+  const [visible, setVisible] = useState(false)
+  const firstRender = useRef(true)
+
+  useEffect(() => {
+    let finishTimer
+    let hideTimer
+    let isDataLoading = false
+
+    const start = () => {
+      clearTimeout(finishTimer)
+      clearTimeout(hideTimer)
+      setVisible(true)
+      setProgress(40)
+    }
+
+    const done = () => {
+      setProgress(100)
+      hideTimer = setTimeout(() => {
+        setVisible(false)
+        setProgress(0)
+      }, 220)
+    }
+
+    const unsubscribe = subscribeLoading((loading) => {
+      if (loading) {
+        isDataLoading = true
+        start()
+      } else if (isDataLoading) {
+        isDataLoading = false
+        done()
+      }
+    })
+
+    if (!firstRender.current) {
+      start()
+      finishTimer = setTimeout(() => {
+        if (!isDataLoading) done()
+      }, 150)
+    }
+    firstRender.current = false
+
+    return () => {
+      unsubscribe()
+      clearTimeout(finishTimer)
+      clearTimeout(hideTimer)
+    }
+  }, [location.pathname])
+
+  return (
+    <div
+      className={styles.topProgressTrack}
+      style={{ opacity: visible ? 1 : 0 }}
+      aria-hidden="true"
+    >
+      <div
+        className={styles.topProgressBar}
+        style={{ width: `${progress}%` }}
+      />
+    </div>
+  )
+}
 
 export default function Layout() {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
@@ -50,6 +116,7 @@ export default function Layout() {
 
   return (
     <div className={styles.appContainer}>
+      <TopProgressBar />
       <header className={styles.header}>
         <div className={styles.headerContent}>
           <a className={styles.skipLink} href="#main-content">
