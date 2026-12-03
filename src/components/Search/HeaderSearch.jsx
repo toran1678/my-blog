@@ -11,21 +11,40 @@ export default function HeaderSearch() {
   const dropdownRef = useRef(null);
   const containerRef = useRef(null);
   const navigate = useNavigate();
-  
+
   const { search, isLoading } = useGlobalSearch();
 
-  // Handle outside click to close dropdown and collapse search input
+  // 외부 클릭 또는 ESC로 닫기
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (containerRef.current && !containerRef.current.contains(event.target)) {
         setShowDropdown(false);
+        if (!query) setIsExpanded(false);
+      }
+    };
+
+    const handleGlobalKey = (event) => {
+      if (event.key === 'Escape') {
+        setShowDropdown(false);
         setIsExpanded(false);
+        inputRef.current?.blur();
+      }
+      if ((event.key === '/' || (event.key === 'k' && (event.metaKey || event.ctrlKey))) &&
+          document.activeElement?.tagName !== 'INPUT' &&
+          document.activeElement?.tagName !== 'TEXTAREA') {
+        event.preventDefault();
+        setIsExpanded(true);
+        setTimeout(() => inputRef.current?.focus(), 20);
       }
     };
 
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
+    document.addEventListener('keydown', handleGlobalKey);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleGlobalKey);
+    };
+  }, [query]);
 
   const handleInputChange = (e) => {
     const value = e.target.value;
@@ -43,20 +62,19 @@ export default function HeaderSearch() {
 
   const toggleSearch = () => {
     if (isExpanded && query.trim() !== '') {
-      // If expanded with text, clicking icon searches
       handleKeyDown({ key: 'Enter' });
     } else {
       setIsExpanded(true);
-      setTimeout(() => inputRef.current?.focus(), 50);
+      setTimeout(() => inputRef.current?.focus(), 30);
     }
   };
 
   const handleResultClick = (path) => {
     setShowDropdown(false);
+    setIsExpanded(false);
     navigate(path);
   };
 
-  // Get current results for dropdown
   const results = query.trim() ? search(query) : { posts: [], projects: [] };
   const hasResults = results.posts.length > 0 || results.projects.length > 0;
 
@@ -67,7 +85,8 @@ export default function HeaderSearch() {
           ref={inputRef}
           type="text"
           className={styles.searchInput}
-          placeholder="검색어를 입력하세요..."
+          placeholder="검색 ( / )"
+          aria-label="블로그 검색"
           value={query}
           onChange={handleInputChange}
           onKeyDown={handleKeyDown}
@@ -75,34 +94,33 @@ export default function HeaderSearch() {
             setIsExpanded(true);
             if (query.trim()) setShowDropdown(true);
           }}
-          onBlur={() => {
-             // Optional: collapse if empty
-          }}
         />
         {query && (
-          <button 
-            className={styles.clearBtn} 
+          <button
+            type="button"
+            className={styles.clearBtn}
             onClick={() => {
               setQuery('');
               setShowDropdown(false);
               inputRef.current?.focus();
             }}
-            aria-label="Clear search"
+            aria-label="검색어 지우기"
           >
             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <line x1="18" y1="6" x2="6" y2="18"></line>
-              <line x1="6" y1="6" x2="18" y2="18"></line>
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
             </svg>
           </button>
         )}
-        <button 
-          className={styles.searchIconBtn} 
+        <button
+          type="button"
+          className={styles.searchIconBtn}
           onClick={toggleSearch}
-          aria-label="Search"
+          aria-label="검색 열기"
         >
-          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <circle cx="11" cy="11" r="8"></circle>
-            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="11" cy="11" r="8" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
           </svg>
         </button>
       </div>
@@ -111,7 +129,7 @@ export default function HeaderSearch() {
         <div className={styles.dropdownOverlay} ref={dropdownRef}>
           {isLoading ? (
             <div className={styles.loadingState}>
-              <span className={styles.spinner}></span>
+              <span className={styles.spinner} />
               검색 준비 중...
             </div>
           ) : hasResults ? (
@@ -120,40 +138,49 @@ export default function HeaderSearch() {
                 <div className={styles.resultGroup}>
                   <div className={styles.groupHeader}>Posts</div>
                   <ul className={styles.resultList}>
-                    {results.posts.slice(0, 3).map(post => (
-                      <li key={post.slug} className={styles.resultItem} onClick={() => handleResultClick(`/posts/${post.slug}`)}>
-                        <div className={styles.itemTitle}>{post.title}</div>
-                        <div className={styles.itemMeta}>
-                          {post.date}
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-              
-              {results.projects.length > 0 && (
-                <div className={styles.resultGroup}>
-                  <div className={styles.groupHeader}>Projects</div>
-                  <ul className={styles.resultList}>
-                    {results.projects.slice(0, 3).map(project => (
-                      <li key={project.slug} className={styles.resultItem} onClick={() => handleResultClick(`/projects/${project.slug}`)}>
-                        <div className={styles.itemTitle}>{project.title}</div>
-                        <div className={styles.itemMeta}>
-                          {project.period || project.type || '프로젝트'}
-                        </div>
+                    {results.posts.slice(0, 3).map((post) => (
+                      <li key={post.slug}>
+                        <button
+                          type="button"
+                          className={styles.resultItem}
+                          onClick={() => handleResultClick(`/posts/${post.slug}`)}
+                        >
+                          <div className={styles.itemTitle}>{post.title}</div>
+                          <div className={styles.itemMeta}>{post.date}</div>
+                        </button>
                       </li>
                     ))}
                   </ul>
                 </div>
               )}
 
-              <div 
+              {results.projects.length > 0 && (
+                <div className={styles.resultGroup}>
+                  <div className={styles.groupHeader}>Projects</div>
+                  <ul className={styles.resultList}>
+                    {results.projects.slice(0, 3).map((project) => (
+                      <li key={project.slug}>
+                        <button
+                          type="button"
+                          className={styles.resultItem}
+                          onClick={() => handleResultClick(`/projects/${project.slug}`)}
+                        >
+                          <div className={styles.itemTitle}>{project.title}</div>
+                          <div className={styles.itemMeta}>{project.period || project.type || '프로젝트'}</div>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              <button
+                type="button"
                 className={styles.viewAllBtn}
                 onClick={() => handleKeyDown({ key: 'Enter' })}
               >
-                &apos;{query}&apos; 전체 검색 결과 보기 &rarr;
-              </div>
+                &apos;{query}&apos; 전체 검색 결과 보기 →
+              </button>
             </div>
           ) : (
             <div className={styles.emptyState}>

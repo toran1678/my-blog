@@ -230,35 +230,24 @@ html.dark-theme .tagPill:hover,
 /* 기존 사이드 목차는 사용하지 않음 */
 .tocContainer { display: none; }
 
-/* 헤더 아래에 떠 있는 목차 영역 */
+/* 헤더 아래 우측에 떠 있는 노션 스타일 목차 영역 */
 .floatingToc {
-  position: fixed; /* 레이아웃 밀림 방지 */
-  top: calc(var(--header-height) + 20px);
-  right: max(24px, calc((100vw - var(--max-width)) / 2 + -150px)); /* ProjectDetail과 동일 */
-  z-index: 30;
-  pointer-events: auto; /* 목차 클릭 가능 */
-  opacity: 0.9; /* 목차 전체에 90% 투명도 적용 */
+  position: fixed;
+  top: calc(var(--nav) + 28px);
+  right: 28px;
+  z-index: 40;
+  pointer-events: auto;
 }
 
 /* 플로팅 컨테이너 안의 목차 박스 스타일 보정 */
 .postToc {
-  position: static; /* 내부 sticky 해제 */
+  position: static;
   top: auto;
   margin: 0;
-  pointer-events: auto; /* 실제 인터랙션 허용 */
-  /* 푸터가 보이는 구간에서 목차가 너무 길어 겹쳐 보이지 않도록 높이 제한(내부 스크롤 유지) */
-  max-height: calc(100vh - var(--header-height) - 160px);
 }
 
-/* 중간 화면 크기에서 목차 숨김 (768px ~ 1400px) */
-@media (min-width: 768px) and (max-width: 1400px) {
-  .floatingToc {
-    display: none !important;
-  }
-}
-
-/* 모바일에서도 상단 우측에 고정되도록 보정 */
-@media (max-width: 1024px) {
+/* 태블릿/모바일에서는 목차 숨김 */
+@media (max-width: 1023px) {
   .floatingToc {
     display: none !important;
   }

@@ -15,66 +15,69 @@
 
 /* 마크다운 이미지 컨테이너 스타일 */
 .markdownContent :global(.markdown-image-container) {
-  margin: 2rem 0;
+  margin: 1.75rem 0;
   text-align: center;
   width: 100%;
-  display: block;
+  display: flex;
+  justify-content: center;
 }
 
 .markdownContent :global(.markdown-image-container.fancy .image-wrapper) {
   position: relative;
-  display: inline-block; /* 이미지 너비에 맞게 래퍼 축소 */
-  line-height: 0; /* 하단 여백 제거 */
+  display: inline-block;
+  max-width: 100%;
+  padding: 0;
+  margin: 0;
+  border: 1px solid var(--line);
+  background-color: var(--p-surface);
+  line-height: 0;
   overflow: hidden;
-  border-radius: var(--border-radius);
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
+  border-radius: var(--r-md);
+  cursor: zoom-in;
+  transition: border-color var(--m-in) var(--ease), box-shadow var(--m-in) var(--ease);
+}
+
+.markdownContent :global(.markdown-image-container.fancy .image-wrapper:hover) {
+  border-color: var(--line-strong);
+  box-shadow: 0 10px 24px -12px rgba(11, 12, 14, 0.2);
 }
 
 .markdownContent :global(.markdown-image) {
+  width: 100%;
   max-width: 100%;
   height: auto;
-  display: block; /* 인라인 이미지의 베이스라인 공백 제거 */
-  border-radius: var(--border-radius);
-  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
-  transition: transform 0.3s ease;
+  display: block;
+  transition: transform 350ms var(--ease);
 }
 
-.markdownContent :global(.markdown-image):hover {
-  transform: scale(1.01);
+.markdownContent :global(.markdown-image-container.fancy .image-wrapper:hover .markdown-image) {
+  transform: scale(1.015);
 }
 
-.markdownContent :global(.markdown-image-caption) {
-  display: none; /* 레거시 캡션은 숨김 */
-  margin-top: 0.8rem;
-  font-size: 0.9rem;
-  color: var(--text-light);
-  font-style: italic;
-}
-
-/* 이미지 호버 캡션 */
-.markdownContent :global(.hover-caption) {
+/* 우측 상단 확대 아이콘 배지 */
+.markdownContent :global(.image-zoom-badge) {
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  padding: 0.9rem 1.1rem; /* 영역 살짝 확대 */
-  background: linear-gradient(to top, rgba(0,0,0,0.55), rgba(0,0,0,0));
-  color: #fff;
-  min-height: 3rem; /* 살짝 더 높은 캡션 영역 */
-  font-size: 1rem;
-  line-height: 1.4;
-  font-family: var(--font-sans);
-  font-weight: 600;
-  letter-spacing: 0.2px;
-  transform: translateY(100%);
+  top: 10px;
+  right: 10px;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--r-sm);
+  background-color: rgba(11, 12, 14, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   opacity: 0;
-  transition: transform 0.25s ease, opacity 0.25s ease;
-  text-align: left;
+  transform: translateY(-2px);
+  transition: opacity var(--m-in) var(--ease), transform var(--m-in) var(--ease);
+  pointer-events: none;
 }
 
-.markdownContent :global(.markdown-image-container.fancy .image-wrapper:hover .hover-caption) {
-  transform: translateY(0%);
+.markdownContent :global(.markdown-image-container.fancy .image-wrapper:hover .image-zoom-badge),
+.markdownContent :global(.markdown-image-container.fancy .image-wrapper:focus-visible .image-zoom-badge) {
   opacity: 1;
+  transform: translateY(0);
 }
 
 .markdownContent :global(.markdown-image-placeholder) {
@@ -150,8 +153,8 @@ html.dark-theme .markdownContent :global(.placeholder-text),
   line-height: 1.3;
   color: var(--secondary-color);
   position: relative;
-  scroll-margin-top: 80px; /* 헤더 높이를 고려한 여백 */
-  padding-top: 6px; /* 추가 여백(타이트하게) */
+  scroll-margin-top: calc(var(--nav) + 12px); /* 고정 헤더 높이를 고려한 여백 */
+  padding-top: 0;
 }
 
 .heading1 {
@@ -161,7 +164,6 @@ html.dark-theme .markdownContent :global(.placeholder-text),
   /* h1 위/아래 여백을 조금 더 타이트하게 */
   margin-top: 1.6rem;
   margin-bottom: 0.9rem;
-  padding-top: 3px;
 }
 
 .heading2 {
@@ -696,20 +698,16 @@ html.dark-theme .copyNotification,
 
   /* 모바일에서 이미지 크기 제한 */
   .markdownContent :global(.markdown-image-container) {
-    margin: 1.5rem 0;
-    max-width: 100%;
-    overflow: hidden;
+    margin: 1.25rem 0;
   }
 
-  .markdownContent :global(.markdown-image-container .image-wrapper) {
+  .markdownContent :global(.markdown-image-container.fancy .image-wrapper) {
     max-width: 100% !important;
-    width: 100% !important;
   }
 
-  .markdownContent :global(.markdown-image) {
-    max-width: 100% !important;
-    width: 100% !important;
-    height: auto !important;
+  .markdownContent :global(.image-zoom-badge) {
+    opacity: 1;
+    transform: none;
   }
 }
 
@@ -737,22 +735,9 @@ html.dark-theme .copyNotification,
     display: none;
   }
 
-  /* 작은 모바일에서 이미지 크기 강제 제한 */
+  /* 작은 모바일에서 이미지 여백 */
   .markdownContent :global(.markdown-image-container) {
     margin: 1rem 0;
-    padding: 0 1rem;
-    max-width: calc(100vw - 2rem);
-  }
-
-  .markdownContent :global(.markdown-image-container .image-wrapper) {
-    max-width: 100% !important;
-    width: 100% !important;
-  }
-
-  .markdownContent :global(.markdown-image) {
-    max-width: 100% !important;
-    width: 100% !important;
-    height: auto !important;
   }
 }
 

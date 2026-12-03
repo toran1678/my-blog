@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { useLocation } from "react-router-dom"
+import { useLocation, useNavigate } from "react-router-dom"
 import { getProjects } from "../../utils/markdownLoader"
 import TagFilter from "../TagFilter/TagFilter"
 import ProjectCard from "../ProjectCard/ProjectCard"
@@ -9,6 +9,7 @@ import styles from "./ProjectList.module.css"
 
 export default function ProjectList() {
   const location = useLocation()
+  const navigate = useNavigate()
   const [projects, setProjects] = useState([])
   const [filteredProjects, setFilteredProjects] = useState([])
   const [loading, setLoading] = useState(true)
@@ -58,11 +59,11 @@ export default function ProjectList() {
     setCurrentPage(1)
     if (tag === null) {
       setFilteredProjects(projects)
-      window.history.pushState({}, "", "/my-blog/projects")
+      navigate("/projects")
     } else {
       const filtered = projects.filter((project) => project.tags && project.tags.includes(tag))
       setFilteredProjects(filtered)
-      window.history.pushState({}, "", `/my-blog/projects?tag=${encodeURIComponent(tag)}`)
+      navigate(`/projects?tag=${encodeURIComponent(tag)}`)
     }
   }
 
@@ -94,8 +95,7 @@ export default function ProjectList() {
       params.set("page", String(page))
     }
     const query = params.toString()
-    const base = "/my-blog/projects"
-    window.history.pushState({}, "", query ? `${base}?${query}` : base)
+    navigate(query ? `/projects?${query}` : "/projects")
   }
 
   const goToPage = (page) => {

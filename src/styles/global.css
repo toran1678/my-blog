@@ -6,70 +6,100 @@
 }
 
 /* 전역 스타일 리셋 */
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-  }
-  
-  html,
-  body {
-    width: 100%;
-    height: 100%;
-    margin: 0;
-    padding: 0;
-    overflow-x: hidden;
-  }
-  
-  body {
-    font-family: var(--font-sans);
-    line-height: 1.6;
-    color: var(--text-color);
-    background-color: var(--bg-color);
-    font-size: var(--font-size-md);
-  }
-  
-  #root {
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    min-height: 100vh;
-  }
-  
-  /* 기본 타이포그래피 */
-  h1,
-  h2,
-  h3,
-  h4,
-  h5,
-  h6 {
-    margin-bottom: 0.5em;
-    font-weight: 600;
-    line-height: 1.3;
-    color: var(--secondary-color);
-  }
-  
-  a {
-    color: var(--primary-color);
-    text-decoration: none;
-    transition: color var(--transition-speed);
-  }
-  
-  a:hover {
-    color: var(--primary-dark);
-  }
-  
-  /* 로딩 및 에러 상태 - 공통으로 사용되는 스타일 */
-  .loading,
-  .error,
-  .not-found {
-    text-align: center;
-    padding: 3rem;
-    color: var(--dark-gray);
-  }
-  
-  .error,
-  .not-found {
-    color: var(--accent-color);
-  }
-  
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: 0;
+  scroll-behavior: auto;
+}
+
+html,
+body {
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow-x: clip;
+}
+
+body {
+  font-family: var(--font-text);
+  font-size: var(--t-body);
+  line-height: 1.6;
+  color: var(--p-ink);
+  background-color: var(--p-bg);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+#root {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* 타이포그래피 기본값 */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  letter-spacing: var(--display-tracking);
+  line-height: 1.15;
+  color: var(--p-ink);
+  text-wrap: balance;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+p {
+  text-wrap: pretty;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+a {
+  color: var(--p-link);
+  text-decoration: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--p-action);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+::selection {
+  background: color-mix(in oklab, var(--p-accent) 24%, transparent);
+}
+
+/* 공통 .wrap 컨테이너 */
+.wrap {
+  width: min(100% - 2 * var(--gut), var(--container));
+  margin-inline: auto;
+}
+
+/* 로딩 및 에러 상태 */
+.loading,
+.error,
+.not-found {
+  text-align: center;
+  padding: 3rem;
+  color: var(--p-muted);
+}
+
+.error,
+.not-found {
+  color: var(--accent-color);
+}

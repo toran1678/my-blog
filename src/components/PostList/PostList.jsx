@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { Link, useLocation } from "react-router-dom"
+import { Link, useLocation, useNavigate } from "react-router-dom"
 import { getPosts } from "../../utils/markdownLoader"
 import { ThumbnailPlaceholder } from "../ImagePlaceholder/ImagePlaceholder"
 import TagFilter from "../TagFilter/TagFilter"
@@ -9,6 +9,7 @@ import styles from "./PostList.module.css"
 
 export default function PostList() {
   const location = useLocation()
+  const navigate = useNavigate()
   const [posts, setPosts] = useState([])
   const [filteredPosts, setFilteredPosts] = useState([])
   const [allTags, setAllTags] = useState([])
@@ -100,11 +101,11 @@ export default function PostList() {
     if (tag === null) {
       params.delete("tag")
     } else {
-      params.set("tag", encodeURIComponent(tag))
+      params.set("tag", tag)
     }
     params.delete("page")
     const query = params.toString()
-    window.history.pushState({}, "", query ? `/my-blog/posts?${query}` : "/my-blog/posts")
+    navigate(query ? `/posts?${query}` : "/posts")
   }
 
   // 페이지네이션 관련 계산
@@ -122,8 +123,7 @@ export default function PostList() {
       params.set("page", String(page))
     }
     const query = params.toString()
-    const base = "/my-blog/posts"
-    window.history.pushState({}, "", query ? `${base}?${query}` : base)
+    navigate(query ? `/posts?${query}` : "/posts")
   }
 
   const goToPage = (page) => {
@@ -188,13 +188,13 @@ export default function PostList() {
             className={`${styles.categoryTab} ${selectedCategory === cat ? styles.activeCategory : ""}`}
             onClick={() => {
               setSelectedCategory(cat)
+              setSelectedTag(null)
               setCurrentPage(1)
               const params = new URLSearchParams(location.search)
               params.delete("page")
               params.delete("tag")
               const query = params.toString()
-              window.history.pushState({}, "", query ? `/my-blog/posts?${query}` : "/my-blog/posts")
-              handleTagSelect(null)
+              navigate(query ? `/posts?${query}` : "/posts")
             }}
           >
             {cat}

@@ -1,118 +1,132 @@
 "use client"
 
-import { useState, useEffect, useRef } from "react"
+import { useState, useEffect, useRef, useCallback } from "react"
 import styles from "./TableOfContents.module.css"
 import PropTypes from "prop-types"
 
 export default function TableOfContents({ content, containerRef, className }) {
   const [headings, setHeadings] = useState([])
   const [activeId, setActiveId] = useState("")
+  const [isOpen, setIsOpen] = useState(false)
   const tocRef = useRef(null)
   const tocContentRef = useRef(null)
   const activeIdRef = useRef("")
+  const headingMapRef = useRef(new Map())
+  const closeTimerRef = useRef(null)
+  const manualLockRef = useRef({ id: "", until: 0 })
 
   useEffect(() => {
     activeIdRef.current = activeId
   }, [activeId])
 
-  // 한글 포함 유니코드 안전 슬러그 생성
+  const getHeaderHeight = useCallback(() => {
+    if (typeof document === "undefined") return 68
+    const header = document.querySelector("header")
+    return header ? header.getBoundingClientRect().height : 68
+  }, [])
+
   const slugify = (text) => {
     return text
       .toString()
       .trim()
       .toLowerCase()
       .normalize("NFKD")
-      // 결합 분음 기호 제거
       .replace(/[\u0300-\u036f]/g, "")
-      // 글자/숫자/공백/하이픈만 허용 (유니코드 속성 사용)
       .replace(/[^\p{L}\p{N}\s-]/gu, "")
       .replace(/\s+/g, "-")
       .replace(/-+/g, "-")
   }
 
-  // 실제 DOM에서 헤딩을 스캔해 목차 구성 (렌더 결과와 1:1 매칭)
+  // 실제 DOM에서 헤딩(h1, h2, h3)을 스캔해 목차 구성
   useEffect(() => {
-    // DOM이 완전히 렌더링될 때까지 기다리기 위해 setTimeout 사용
+    let mutationObserver = null
     const timeoutId = setTimeout(() => {
       const root = containerRef?.current || document
       if (!root) return
 
-      // 마크다운 본문 영역만 스캔
-      const markdownRoot = root.querySelector('[data-markdown-root]') || root
-      // 요청사항: h1, h2만 목차로 사용
-      const headingEls = Array.from(markdownRoot.querySelectorAll("h1, h2"))
-      
-      if (headingEls.length === 0) {
-        setHeadings([])
-        return
+      const markdownRoot = root.querySelector("[data-markdown-root]") || root
+      const collectHeadings = () => {
+        const headingEls = Array.from(markdownRoot.querySelectorAll("h1, h2, h3"))
+        if (headingEls.length === 0) {
+          headingMapRef.current.clear()
+          setHeadings([])
+          return
+        }
+        const usedIds = new Set()
+        const nextMap = new Map()
+        const next = headingEls.map((el) => {
+          const level = Number(el.tagName.substring(1))
+          const baseId = slugify(el.textContent || "") || "section"
+          let uniqueId = baseId
+          let counter = 1
+          while (usedIds.has(uniqueId)) {
+            uniqueId = `${baseId}-${counter}`
+            counter++
+          }
+          usedIds.add(uniqueId)
+          if (!el.id || el.id !== uniqueId) {
+            el.id = uniqueId
+          }
+          nextMap.set(uniqueId, el)
+          return { id: uniqueId, text: el.textContent || "", level }
+        })
+        headingMapRef.current = nextMap
+        setHeadings(next)
       }
 
-      const usedIds = new Set()
-      const next = headingEls.map((el) => {
-        const level = Number(el.tagName.substring(1))
-        const baseId = slugify(el.textContent || "")
-        let uniqueId = baseId
-        let counter = 1
-        while (usedIds.has(uniqueId)) {
-          uniqueId = `${baseId}-${counter}`
-          counter++
-        }
-        usedIds.add(uniqueId)
-        if (!el.id || el.id !== uniqueId) {
-          el.id = uniqueId
-        }
-        return { id: uniqueId, text: el.textContent || "", level }
-      })
-
-      setHeadings(next)
-      // DOM 변경 감지를 위한 옵저버 (이미지/코드 하이라이트 등으로 구조가 바뀔 때 보정)
-      const mutationObserver = new MutationObserver(() => {
-        const updatedEls = Array.from(markdownRoot.querySelectorAll("h1, h2"))
-        if (updatedEls.length !== headingEls.length) {
-          const used = new Set()
-          const nextHeads = updatedEls.map((el) => {
-            const level = Number(el.tagName.substring(1))
-            const baseId = slugify(el.textContent || "")
-            let uniqueId = baseId
-            let counter = 1
-            while (used.has(uniqueId)) {
-              uniqueId = `${baseId}-${counter}`
-              counter++
-            }
-            used.add(uniqueId)
-            if (!el.id || el.id !== uniqueId) el.id = uniqueId
-            return { id: uniqueId, text: el.textContent || "", level }
-          })
-          setHeadings(nextHeads)
-        }
-      })
+      collectHeadings()
+      mutationObserver = new MutationObserver(() => collectHeadings())
       mutationObserver.observe(markdownRoot, { childList: true, subtree: true })
+    }, 100)
 
-      return () => mutationObserver.disconnect()
-    }, 100) // 100ms 지연
-
-    return () => clearTimeout(timeoutId)
+    return () => {
+      clearTimeout(timeoutId)
+      if (mutationObserver) mutationObserver.disconnect()
+    }
   }, [containerRef, content])
 
-  // 스크롤 이벤트 처리 및 현재 활성 헤딩 감지
+  // 스크롤 이벤트 처리 및 현재 활성 헤딩 감지 (고정 헤더 높이 반영)
   useEffect(() => {
     if (headings.length === 0) return
 
     let rafId = 0
 
     const findActiveHeading = () => {
-      const headerHeight = 80
-      const thresholdTop = headerHeight + 20 // 뷰포트 상단 기준 임계점(헤더 아래 20px)
-      
-      const elements = headings
-        .map((h) => document.getElementById(h.id))
-        .filter(Boolean)
-      
-      if (elements.length === 0) return
-      
-      // thresholdTop 위로 올라온(이미 지난) 헤딩들 중 가장 아래(가장 최근) 것을 활성화
-      const passed = elements.filter((el) => el.getBoundingClientRect().top <= thresholdTop)
-      const nextActive = (passed.length ? passed[passed.length - 1] : elements[0])?.id
+      const now = Date.now()
+      if (manualLockRef.current.id && now < manualLockRef.current.until) {
+        return
+      }
+      manualLockRef.current.id = ""
+
+      const headerHeight = getHeaderHeight()
+      const thresholdTop = headerHeight + 28
+
+      const pairs = headings
+        .map((h) => ({ id: h.id, el: headingMapRef.current.get(h.id) || document.getElementById(h.id) }))
+        .filter((p) => p.el)
+
+      if (pairs.length === 0) return
+
+      const atBottom =
+        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4
+
+      let nextActive
+      if (atBottom) {
+        // 페이지 최하단에 도달한 경우, 이미 지나갔거나 현재 화면 상단 근처에 있는 마지막 항목 선택
+        const visibleInView = pairs.filter((p) => {
+          const top = p.el.getBoundingClientRect().top
+          return top >= headerHeight && top <= window.innerHeight
+        })
+        if (activeIdRef.current && visibleInView.some((p) => p.id === activeIdRef.current)) {
+          nextActive = activeIdRef.current
+        } else {
+          const passed = pairs.filter((p) => p.el.getBoundingClientRect().top <= thresholdTop)
+          nextActive = (passed.length ? passed[passed.length - 1] : pairs[pairs.length - 1]).id
+        }
+      } else {
+        const passed = pairs.filter((p) => p.el.getBoundingClientRect().top <= thresholdTop)
+        nextActive = (passed.length ? passed[passed.length - 1] : pairs[0]).id
+      }
 
       if (nextActive && nextActive !== activeIdRef.current) {
         activeIdRef.current = nextActive
@@ -128,25 +142,30 @@ export default function TableOfContents({ content, containerRef, className }) {
       })
     }
 
-    // 초기 실행
-    findActiveHeading()
+    const cancelManualLock = () => {
+      manualLockRef.current.until = 0
+    }
 
-    // 어떤 요소에서 스크롤되든 잡히도록 capture로 등록 (scroll은 bubble되지 않음)
+    findActiveHeading()
     window.addEventListener("scroll", handleScroll, { passive: true })
     document.addEventListener("scroll", handleScroll, { passive: true, capture: true })
     window.addEventListener("resize", handleScroll, { passive: true })
+    window.addEventListener("wheel", cancelManualLock, { passive: true })
+    window.addEventListener("touchstart", cancelManualLock, { passive: true })
 
     return () => {
       window.removeEventListener("scroll", handleScroll)
       document.removeEventListener("scroll", handleScroll, { capture: true })
       window.removeEventListener("resize", handleScroll)
+      window.removeEventListener("wheel", cancelManualLock)
+      window.removeEventListener("touchstart", cancelManualLock)
       if (rafId) window.cancelAnimationFrame(rafId)
     }
-  }, [headings])
+  }, [headings, getHeaderHeight])
 
-  // 활성화된 목차 항목으로 자동 스크롤
+  // 팝오버가 열릴 때 활성 항목이 중앙에 오도록 스크롤 보정
   useEffect(() => {
-    if (!activeId || !tocContentRef.current) return
+    if (!isOpen || !activeId || !tocContentRef.current) return
 
     const activeElement = tocContentRef.current.querySelector(`[data-heading-id="${activeId}"]`)
     if (!activeElement) return
@@ -155,61 +174,129 @@ export default function TableOfContents({ content, containerRef, className }) {
     const containerRect = container.getBoundingClientRect()
     const elementRect = activeElement.getBoundingClientRect()
 
-    // 활성 항목이 보이는 영역 밖에 있는지 확인
-    const isOutOfView = 
-      elementRect.top < containerRect.top || 
-      elementRect.bottom > containerRect.bottom
+    const isOutOfView =
+      elementRect.top < containerRect.top || elementRect.bottom > containerRect.bottom
 
     if (isOutOfView) {
-      // 부드럽게 스크롤하여 활성 항목을 중앙에 위치
       const elementOffsetTop = activeElement.offsetTop
       const containerHeight = container.clientHeight
       const elementHeight = activeElement.clientHeight
-      const scrollTop = elementOffsetTop - (containerHeight / 2) + (elementHeight / 2)
+      const scrollTop = elementOffsetTop - containerHeight / 2 + elementHeight / 2
 
       container.scrollTo({
         top: Math.max(0, scrollTop),
-        behavior: 'smooth'
+        behavior: "smooth",
       })
     }
-  }, [activeId])
+  }, [activeId, isOpen])
 
-  // 목차 항목 클릭 시 해당 섹션으로 스크롤
+  const handleOpen = () => {
+    if (closeTimerRef.current) {
+      clearTimeout(closeTimerRef.current)
+      closeTimerRef.current = null
+    }
+    setIsOpen(true)
+  }
+
+  const handleClose = () => {
+    closeTimerRef.current = setTimeout(() => {
+      setIsOpen(false)
+    }, 140)
+  }
+
+  // 고정 헤더 바로 아래(약 12px 여백)에 제목이 오도록 정확한 좌표로 스크롤
   const scrollToHeading = (id) => {
-    const element = document.getElementById(id)
+    const element = headingMapRef.current.get(id) || document.getElementById(id)
     if (!element) return
 
-    // CSS의 scroll-margin-top을 활용해 자연스러운 스크롤
-    element.scrollIntoView({ behavior: "smooth", block: "start" })
+    const headerHeight = getHeaderHeight()
+    const targetY = element.getBoundingClientRect().top + window.scrollY - (headerHeight + 12)
+
+    activeIdRef.current = id
+    setActiveId(id)
+    manualLockRef.current = { id, until: Date.now() + 800 }
+
+    window.scrollTo({
+      top: Math.max(0, targetTopOrZero(targetY)),
+      behavior: "smooth",
+    })
   }
 
   if (headings.length === 0) {
     return null
   }
 
+  const minLevel = Math.min(...headings.map((h) => h.level))
+
   return (
-    <nav className={`${styles.tableOfContents} ${className || ""}`} ref={tocRef} aria-label="목차">
-      <ul className={styles.tocList} ref={tocContentRef}>
-        {headings.map((heading) => (
-          <li
-            key={heading.id}
-            className={`${styles.tocItem} ${styles[`level${heading.level}`]} ${
-              activeId === heading.id ? styles.active : ""
-            }`}
-            data-heading-id={heading.id}
-          >
+    <nav
+      className={`${styles.notionTocWrapper} ${className || ""}`}
+      ref={tocRef}
+      aria-label="목차"
+      onMouseEnter={handleOpen}
+      onMouseLeave={handleClose}
+      onFocus={handleOpen}
+      onBlur={(e) => {
+        if (!tocRef.current?.contains(e.relatedTarget)) {
+          handleClose()
+        }
+      }}
+    >
+      {/* 평상시 표시되는 노션 스타일 미니맵 바 */}
+      <div
+        className={`${styles.minimap} ${isOpen ? styles.minimapHidden : ""}`}
+        aria-hidden="true"
+      >
+        {headings.map((heading) => {
+          const depth = Math.min(2, Math.max(0, heading.level - minLevel))
+          const isActive = activeId === heading.id
+          return (
             <button
+              key={heading.id}
+              type="button"
+              tabIndex={-1}
               onClick={() => scrollToHeading(heading.id)}
-              className={styles.tocLink}
-              aria-current={activeId === heading.id ? "true" : "false"}
-            >
-              {heading.text}
-            </button>
-          </li>
-        ))}
-      </ul>
+              className={`${styles.minimapBar} ${styles[`depth${depth}`]} ${
+                isActive ? styles.minimapBarActive : ""
+              }`}
+            />
+          )
+        })}
+      </div>
+
+      {/* 호버/포커스 시 펼쳐지는 노션 스타일 플로팅 목차 패널 */}
+      <div className={`${styles.popover} ${isOpen ? styles.popoverOpen : ""}`}>
+        <ul className={styles.tocList} ref={tocContentRef}>
+          {headings.map((heading) => {
+            const depth = Math.min(2, Math.max(0, heading.level - minLevel))
+            const isActive = activeId === heading.id
+            return (
+              <li
+                key={heading.id}
+                className={`${styles.tocItem} ${styles[`indent${depth}`]} ${
+                  isActive ? styles.active : ""
+                }`}
+                data-heading-id={heading.id}
+              >
+                <button
+                  type="button"
+                  onClick={() => scrollToHeading(heading.id)}
+                  className={styles.tocLink}
+                  aria-current={isActive ? "true" : undefined}
+                >
+                  {heading.text}
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+      </div>
     </nav>
   )
+}
+
+function targetTopOrZero(y) {
+  return Number.isFinite(y) ? y : 0
 }
 
 TableOfContents.propTypes = {

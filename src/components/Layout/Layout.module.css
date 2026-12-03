@@ -3,164 +3,202 @@
   flex-direction: column;
   min-height: 100vh;
   width: 100%;
-  background-color: var(--white);
-  color: var(--text-color);
+  background-color: var(--p-bg);
+  color: var(--p-ink);
 }
 
-/* 헤더 스타일 */
+/* Fixed, opaque navigation bar with 1px hairline from first paint */
 .header {
-  position: sticky;
+  position: fixed;
   top: 0;
+  left: 0;
+  right: 0;
+  height: var(--nav);
   z-index: 100;
-  background: var(--header-bg);
-  backdrop-filter: blur(10px);
-  transition: all 0.3s ease;
-  border-bottom: 1px solid transparent;
-}
-
-.header.scrolled {
-  box-shadow: 0 4px 20px var(--header-shadow);
-  border-bottom: 1px solid var(--header-border);
+  background-color: var(--p-bg);
+  border-bottom: 1px solid var(--line);
 }
 
 .headerContent {
-  max-width: var(--max-width);
-  margin: 0 auto;
-  padding: 0 2rem;
-  height: var(--header-height);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-/* 헤더 우측 영역(네비 + 테마토글 + 모바일버튼) */
-.headerRight {
-  display: flex;
+  width: min(100% - 2 * var(--gut), var(--container));
+  margin-inline: auto;
+  height: 100%;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: 1rem;
+  position: relative;
 }
 
-/* 로고 스타일 */
-.logo {
-  display: flex;
-  align-items: center;
+/* Skip link: hidden until keyboard focus */
+.skipLink {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 0.5rem 0.9rem;
+  background-color: var(--p-ink);
+  color: var(--p-bg);
+  font-size: var(--t-small);
+  font-weight: 500;
+  border-radius: var(--r-sm);
+  z-index: 120;
+  opacity: 0;
+  pointer-events: none;
 }
 
+.skipLink:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Logo on left grid line */
 .logoLink {
-  display: flex;
-  align-items: center;
-  text-decoration: none;
+  justify-self: start;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.3rem;
+  color: var(--p-ink);
+  font-family: var(--font-display);
   font-weight: 700;
-  font-size: 1.5rem;
-  color: var(--secondary-color);
-  transition: transform 0.3s ease;
+  font-size: 1.3rem;
+  letter-spacing: -0.025em;
+  line-height: 1;
+  white-space: nowrap;
+  padding: 0.35rem 0;
 }
 
 .logoLink:hover {
-  transform: translateY(-2px);
-  text-decoration: none;
+  color: var(--p-ink);
 }
 
 .logoText {
-  color: var(--secondary-color);
+  color: var(--p-ink);
 }
 
 .logoAccent {
-  color: var(--primary-color);
-  margin-left: 4px;
+  color: var(--p-accent);
 }
 
-/* 네비게이션 스타일 */
+/* Centered desktop navigation */
 .navigation {
+  justify-self: center;
   display: flex;
   align-items: center;
 }
 
 .navList {
   display: flex;
+  align-items: center;
   list-style: none;
   margin: 0;
   padding: 0;
-  gap: 1.5rem;
+  gap: 2rem;
 }
 
 .navItem {
-  position: relative;
+  display: flex;
+  align-items: center;
 }
 
 .navLink {
-  display: inline-block;
-  padding: 0.5rem 0.25rem;
-  color: var(--text-color);
-  font-weight: 500;
-  text-decoration: none;
-  transition: color 0.3s ease;
   position: relative;
-}
-
-.navLink:hover {
-  color: var(--primary-color);
-  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 2px;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--p-muted);
+  white-space: nowrap;
+  transition: color var(--m-in) var(--ease);
 }
 
 .navLink::after {
   content: "";
   position: absolute;
-  bottom: 0;
   left: 0;
-  width: 0;
-  height: 2px;
-  background-color: var(--primary-color);
-  transition: width 0.3s ease;
+  right: 0;
+  bottom: 6px;
+  height: 1.5px;
+  background-color: var(--p-ink);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--m-in) var(--ease);
+}
+
+.navLink:hover {
+  color: var(--p-ink);
 }
 
 .navLink:hover::after {
-  width: 100%;
+  transform: scaleX(1);
 }
 
 .navLink.active {
-  color: var(--primary-color);
+  color: var(--p-ink);
 }
 
 .navLink.active::after {
-  width: 100%;
+  height: 2px;
+  background-color: var(--p-action);
+  transform: scaleX(1);
 }
 
-/* 모바일 메뉴 버튼 */
+/* Right controls */
+.headerRight {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Mobile menu button */
 .mobileMenuButton {
   display: none;
-  background: none;
-  border: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--p-ink);
   cursor: pointer;
-  padding: 0.5rem;
-  z-index: 101;
+  transition: background-color var(--m-in) var(--ease), border-color var(--m-in) var(--ease);
+}
+
+.mobileMenuButton:hover {
+  background-color: var(--hover-bg);
+  border-color: var(--line-strong);
 }
 
 .menuIcon {
   display: block;
   position: relative;
-  width: 24px;
-  height: 2px;
-  background-color: var(--secondary-color);
-  transition: all 0.3s ease;
+  width: 18px;
+  height: 1.5px;
+  background-color: var(--p-ink);
+  transition: background-color var(--m-in) var(--ease);
 }
 
 .menuIcon::before,
 .menuIcon::after {
   content: "";
   position: absolute;
-  width: 24px;
-  height: 2px;
-  background-color: var(--secondary-color);
-  transition: all 0.3s ease;
+  left: 0;
+  width: 18px;
+  height: 1.5px;
+  background-color: var(--p-ink);
+  transition: transform var(--m-in) var(--ease), top var(--m-in) var(--ease), bottom var(--m-in) var(--ease);
 }
 
 .menuIcon::before {
-  top: -8px;
+  top: -5px;
 }
 
 .menuIcon::after {
-  bottom: -8px;
+  bottom: -5px;
 }
 
 .menuIcon.open {
@@ -177,206 +215,237 @@
   transform: rotate(-45deg);
 }
 
-/* 콘텐츠 영역 */
-.content {
-  flex: 1;
-  padding: 2rem;
-  width: 100%;
-  margin: 0 auto;
-  background-color: var(--white);
+/* Mobile sheet */
+.mobileSheet {
+  position: fixed;
+  top: var(--nav);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 95;
+  background-color: var(--p-bg);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1.5rem var(--gut) 2rem;
+  border-top: 1px solid var(--line);
 }
 
-/* 푸터 스타일 */
+.mobileNavList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.mobileNavItem {
+  border-bottom: 1px solid var(--line);
+}
+
+.mobileNavLink {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 56px;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 500;
+  color: var(--p-muted);
+}
+
+.mobileNavActive {
+  color: var(--p-ink);
+}
+
+.mobileSheetFooter {
+  display: flex;
+  gap: 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+}
+
+.mobileSocialLink {
+  font-size: var(--t-small);
+  font-weight: 500;
+  color: var(--p-ink);
+}
+
+/* Main content */
+.content {
+  flex: 1;
+  width: 100%;
+  padding-top: var(--nav);
+  background-color: var(--p-bg);
+}
+
+.subpageShell {
+  width: 100%;
+  padding: 2.5rem var(--gut) 4rem;
+}
+
+/* Footer */
 .footer {
-  background-color: var(--light-gray);
-  color: var(--text-color);
-  padding: 2rem 0;
+  background-color: var(--p-surface);
+  color: var(--p-ink);
+  border-top: 1px solid var(--line);
   margin-top: auto;
-  border-top: 1px solid var(--medium-gray);
 }
 
 .footerContent {
-  max-width: var(--max-width);
-  margin: 0 auto;
-  padding: 0 2rem;
+  width: min(100% - 2 * var(--gut), var(--container));
+  margin-inline: auto;
+  padding: 3.5rem 0 2rem;
+}
+
+.footerTop {
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 1rem;
+  align-items: flex-start;
+  gap: 3rem;
+  padding-bottom: 2.5rem;
+  border-bottom: 1px solid var(--line);
 }
 
-.footerInfo {
-  flex: 1;
-  min-width: 250px;
+.footerBrand {
+  max-width: 360px;
 }
 
-.copyright {
-  margin-bottom: 0.5rem;
+.footerLogo {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.3rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.2rem;
+  letter-spacing: -0.025em;
+  color: var(--p-ink);
+  margin-bottom: 0.75rem;
+}
+
+.footerTagline {
+  font-size: var(--t-small);
+  color: var(--p-muted);
+  line-height: 1.6;
+}
+
+.footerColumns {
+  display: flex;
+  gap: 4rem;
+}
+
+.footerColTitle {
+  font-family: var(--font-text);
+  font-size: var(--t-label);
   font-weight: 500;
+  color: var(--p-muted);
+  margin-bottom: 0.875rem;
+  letter-spacing: 0.01em;
 }
 
-.footerText {
-  color: var(--text-light);
-  font-size: 0.9rem;
-}
-
-.footerLinks {
+.footerList {
+  list-style: none;
   display: flex;
-  gap: 1.5rem;
-}
-
-.socialLink {
-  color: var(--text-color);
-  text-decoration: none;
-  transition: color 0.3s ease, transform 0.3s ease;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.socialLink:hover {
-  color: var(--text-light); /* 파란색 대신 회색 계열 */
-  transform: scale(1.15) translateY(-2px); /* 크기 확대 및 살짝 위로 이동하는 호버 효과 */
-}
-
-/* 테마 전환 버튼 컨테이너 및 헤더 컨트롤 */
-.headerControls {
-  display: flex;
-  align-items: center;
+  flex-direction: column;
   gap: 0.5rem;
 }
 
-.themeToggleContainer {
-  display: flex;
-  align-items: center;
-  margin-left: 0;
+.footerLink {
+  display: inline-block;
+  font-size: var(--t-small);
+  font-weight: 500;
+  color: var(--p-ink);
+  position: relative;
+  padding: 2px 0;
+  transition: color var(--m-in) var(--ease);
 }
 
-/* 반응형 디자인 */
+.footerLink::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background-color: var(--p-ink);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--m-in) var(--ease);
+}
+
+.footerLink:hover::after {
+  transform: scaleX(1);
+}
+
+.footerBottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 1.5rem;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.copyright {
+  font-size: var(--t-label);
+  color: var(--p-muted);
+}
+
+.footerSocialIcons {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.socialIconLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--r-sm);
+  color: var(--p-muted);
+  border: 1px solid transparent;
+  transition: color var(--m-in) var(--ease), border-color var(--m-in) var(--ease), background-color var(--m-in) var(--ease);
+}
+
+.socialIconLink:hover {
+  color: var(--p-ink);
+  border-color: var(--line);
+  background-color: var(--p-card);
+}
+
 @media (max-width: 768px) {
   .headerContent {
-    padding: 0 1rem;
-  }
-
-  .mobileMenuButton {
-    display: block;
+    grid-template-columns: auto 1fr;
   }
 
   .navigation {
-    position: fixed;
-    top: var(--header-height);
-    left: 0;
-    width: 100%;
-    height: 0;
-    background: var(--header-bg);
-    backdrop-filter: blur(10px);
-    overflow: hidden;
-    transition: height 0.3s ease;
-    box-shadow: 0 4px 6px var(--header-shadow);
-    z-index: 99;
+    display: none;
   }
 
-  .navigation.open {
-    height: auto;
+  .mobileMenuButton {
+    display: inline-flex;
   }
 
-  .navList {
-    flex-direction: column !important;
-    padding: 2rem 1.5rem !important;
-    gap: 0 !important;
-    align-items: center !important;
-    justify-content: center !important;
-    width: 100% !important;
+  .subpageShell {
+    padding: 1.5rem var(--gut) 3rem;
   }
 
-  .navItem {
-    width: 100% !important;
-    max-width: 300px !important;
-    display: flex !important;
-    justify-content: center !important;
-    align-items: center !important;
-    margin: 0 auto !important;
-  }
-
-  .navLink {
-    display: flex !important;
-    justify-content: center !important;
-    align-items: center !important;
-    padding: 1.2rem 2rem !important;
-    width: 100% !important;
-    border-bottom: none !important;
-    text-align: center !important;
-    font-size: 1.1rem !important;
-    font-weight: 600 !important;
-    position: relative !important;
-    margin: 0 auto !important;
-  }
-
-  .navLink::after {
-    content: "" !important;
-    position: absolute !important;
-    bottom: 0 !important;
-    left: 50% !important;
-    transform: translateX(-50%) !important;
-    width: 60% !important;
-    height: 3px !important;
-    background-color: var(--primary-color) !important;
-    transition: width 0.3s ease !important;
-  }
-
-  .navLink.active::after {
-    width: 80% !important;
-  }
-
-  .navLink:hover::after {
-    width: 100% !important;
-  }
-
-  .navItem:last-child .navLink {
-    border-bottom: none !important;
-  }
-
-  /* 모바일 네비게이션 강제 가운데 정렬 */
-  @media (max-width: 768px) {
-    .navigation .navList .navItem .navLink {
-      text-align: center !important;
-      display: flex !important;
-      justify-content: center !important;
-      align-items: center !important;
-      margin: 0 auto !important;
-    }
-    
-    .navigation .navList .navItem {
-      display: flex !important;
-      justify-content: center !important;
-      align-items: center !important;
-      margin: 0 auto !important;
-    }
-  }
-
-  .content {
-    padding: 1.5rem 1rem;
-  }
-
-  .footerContent {
+  .footerTop {
     flex-direction: column;
-    text-align: center;
-    padding: 0 1rem;
+    gap: 2rem;
   }
 
-  .footerLinks {
-    justify-content: center;
-    margin-top: 1rem;
-  }
-
-  .headerRight {
-    gap: 0.75rem;
+  .footerColumns {
+    gap: 3rem;
   }
 }
 
-@media (max-width: 480px) {
-  .logoLink {
-    font-size: 1.3rem;
+@media (prefers-reduced-motion: reduce) {
+  .navLink::after,
+  .footerLink::after,
+  .menuIcon,
+  .menuIcon::before,
+  .menuIcon::after {
+    transition: none;
   }
 }

@@ -1,158 +1,182 @@
-@font-face {
-  font-family: 'NationalPension';
-  src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2310@1.0/NPSfontRegular.woff2') format('woff2');
-  font-weight: normal;
-  font-display: swap;
+.notionTocWrapper {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-family: var(--font-text);
 }
 
-.tableOfContents {
-  /* 박스 제거: 텍스트만 보이도록 */
-  position: sticky;
-  top: 6rem;
-  max-height: calc(100vh - 8rem);
-  width: 280px;
-  background: transparent;
-  box-shadow: none;
-  border-radius: 0;
-  padding: 0 0 0 0.5rem;
-  box-sizing: border-box;
+/* ── 평상시 미니맵 인디케이터 바 ── */
+.minimap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 10px 4px 10px 24px;
+  cursor: pointer;
+  transition: opacity 160ms var(--ease);
+}
+
+.minimapHidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.minimapBar {
+  display: block;
+  height: 2px;
+  padding: 0;
+  border: none;
+  border-radius: 2px;
+  background-color: color-mix(in oklab, var(--p-ink) 26%, transparent);
+  cursor: pointer;
+  transition:
+    background-color 160ms var(--ease),
+    width 160ms var(--ease),
+    height 160ms var(--ease);
+}
+
+.depth0 {
+  width: 20px;
+}
+
+.depth1 {
+  width: 14px;
+}
+
+.depth2 {
+  width: 9px;
+}
+
+.minimapBarActive {
+  background-color: var(--p-ink);
+  height: 2.5px;
+}
+
+/* ── 호버 시 펼쳐지는 노션 스타일 목차 팝오버 ── */
+.popover {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 272px;
+  background-color: var(--p-card);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-md);
+  box-shadow: 0 16px 36px -10px rgba(15, 23, 42, 0.18);
+  padding: 8px 6px;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(6px);
+  pointer-events: none;
+  transition:
+    opacity 180ms var(--ease),
+    transform 180ms var(--ease),
+    visibility 180ms var(--ease);
+}
+
+html.dark-theme .popover,
+[data-theme="dark"] .popover {
+  box-shadow: 0 18px 40px -8px rgba(0, 0, 0, 0.55);
+}
+
+.popoverOpen {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(0);
+  pointer-events: auto;
+}
+
+.tocList {
+  list-style: none;
   margin: 0;
-  z-index: 10;
+  padding: 0 4px;
+  max-height: calc(100vh - var(--nav) - 110px);
   overflow-y: auto;
   overflow-x: hidden;
   scrollbar-width: thin;
-  scrollbar-color: var(--primary-color) transparent;
-  font-family: 'NationalPension', var(--font-sans);
+  scrollbar-color: var(--line-strong) transparent;
 }
-  
-  .tableOfContents::-webkit-scrollbar {
-    width: 4px;
-  }
-  
-  .tableOfContents::-webkit-scrollbar-track {
-    background: transparent;
-  }
-  
-  .tableOfContents::-webkit-scrollbar-thumb {
-    background-color: var(--primary-color);
-    border-radius: 4px;
-  }
-  
-  .tocList {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-  }
-  
-  .tocItem {
-    margin-bottom: 0.45rem;
-  }
 
+.tocList::-webkit-scrollbar {
+  width: 5px;
+}
 
+.tocList::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.tocList::-webkit-scrollbar-thumb {
+  background-color: var(--line-strong);
+  border-radius: 4px;
+}
+
+.tocItem {
+  margin-bottom: 2px;
+}
+
+.tocItem:last-child {
+  margin-bottom: 0;
+}
+
+.tocLink {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  padding: 5px 8px;
+  font-family: var(--font-text);
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--p-muted);
+  cursor: pointer;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  transition: color 140ms var(--ease), background-color 140ms var(--ease);
+}
+
+.tocLink:hover {
+  color: var(--p-ink);
+  background-color: var(--p-surface);
+}
+
+.tocItem.active .tocLink {
+  color: var(--p-link);
+  font-weight: 600;
+}
+
+.tocItem.active .tocLink:hover {
+  color: var(--p-link);
+  background-color: var(--p-accent-soft);
+}
+
+/* 헤딩 레벨별 들여쓰기 */
+.indent0 .tocLink {
+  padding-left: 8px;
+  font-weight: 500;
+}
+
+.indent1 .tocLink {
+  padding-left: 20px;
+}
+
+.indent2 .tocLink {
+  padding-left: 32px;
+  font-size: 0.8125rem;
+}
+
+@media (max-width: 1023px) {
+  .notionTocWrapper {
+    display: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .minimap,
+  .minimapBar,
+  .popover,
   .tocLink {
-    display: block;
-    /* 화이트 모드: 기본은 회색, hover 시 더 진하게 */
-    color: var(--dark-gray);
-    font-family: 'NationalPension', var(--font-sans);
-    text-decoration: none;
-    font-size: 0.95rem; /* 폰트에 맞게 약간 조정 */
-    line-height: 1.5;
-    padding: 0.25rem 0.5rem;
-    border: none;
-    border-radius: 6px;
-    transition: color 0.2s ease, transform 0.15s ease, background-color 0.2s ease;
-    text-align: left;
-    background: none;
-    cursor: pointer;
-    width: 100%;
-    
-    /* 한 줄 말줄임(ellipsis) 처리 */
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    transition: none;
   }
-  
-  .tocItem.active .tocLink {
-    /* 현재 읽고 있는 섹션 표시 (hover처럼) */
-    color: var(--text-color);
-    background: transparent;
-    font-weight: 600;
-    transform: translateY(-1px);
-  }
-  
-  .tocLink:hover {
-    color: var(--text-color);
-    transform: translateY(-1px);
-  }
-
-  /* active 상태에서도 hover 색상 변경이 먹도록 */
-  .tocItem.active .tocLink:hover {
-    color: var(--text-color);
-    transform: translateY(-1px);
-  }
-
-  .tocLink:focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.35);
-  }
-
-  html.dark-theme .tocLink,
-  [data-theme="dark"] .tocLink {
-    color: var(--text-primary);
-  }
-
-  html.dark-theme .tocItem.active .tocLink,
-  [data-theme="dark"] .tocItem.active .tocLink {
-    /* 다크 모드에서도 현재 섹션을 hover처럼 강조 */
-    color: var(--accent-primary);
-    font-weight: 600;
-    transform: translateY(-1px);
-  }
-
-  html.dark-theme .tocLink:hover,
-  [data-theme="dark"] .tocLink:hover {
-    color: var(--accent-primary);
-    transform: translateY(-1px);
-  }
-
-  html.dark-theme .tocItem.active .tocLink:hover,
-  [data-theme="dark"] .tocItem.active .tocLink:hover {
-    color: var(--accent-primary);
-    transform: translateY(-1px);
-  }
-  
-  /* 헤딩 레벨에 따른 구분 */
-  .level1 .tocLink {
-    font-weight: inherit;
-    font-size: 1rem;
-    padding-left: 0.5rem; /* h1: 기준선 */
-  }
-  
-  .level2 .tocLink {
-    /* h2: 들여쓰기 및 끊어지는 부드러운 좌측 선 */
-    margin-left: 0.5rem;
-    padding-left: 0.75rem; 
-    font-size: 0.9rem;
-    font-weight: inherit;
-    border-left: 2px solid var(--light-gray);
-    border-radius: 0 4px 4px 0;
-  }
-
-  html.dark-theme .level2 .tocLink,
-  [data-theme="dark"] .level2 .tocLink {
-    border-left-color: rgba(255, 255, 255, 0.15);
-  }
-  
-  /* 중간 크기 화면에서의 스타일 */
-  @media (max-width: 1200px) and (min-width: 1025px) {
-    .tableOfContents {
-      width: 280px;
-    }
-  }
-  
-  /* 모바일에서는 목차 숨김 */
-  @media (max-width: 1024px) {
-    .tableOfContents {
-      display: none !important;
-    }
-  }
+}

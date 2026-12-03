@@ -6,7 +6,8 @@ import { Prism as SyntaxHighlighter } from "react-syntax-highlighter"
 import { oneDark } from "react-syntax-highlighter/dist/esm/styles/prism"
 import remarkGfm from "remark-gfm"
 import rehypeRaw from "rehype-raw"
-import { getImageUrl, debugImagePath } from "../../utils/placeholderImage"
+import { getImageUrl } from "../../utils/placeholderImage"
+import ImageLightbox from "../ImageLightbox/ImageLightbox"
 import styles from "./MarkdownRenderer.module.css"
 
 // 코드 펜스의 title 메타를 hast data-title 속성으로 옮기는 remark 플러그인
@@ -80,8 +81,23 @@ const SpecialBlock = ({ dataType, children, title }) => {
   )
 }
 
+function parseImageSize(src = "") {
+  let decodedSrc = src
+  try {
+    decodedSrc = decodeURIComponent(src)
+  } catch {
+    decodedSrc = src
+  }
+  const sizeMatch = decodedSrc.match(/^(.+?)(?:\||%7C)(\d+)$/)
+  if (sizeMatch) {
+    return { src: sizeMatch[1], width: parseInt(sizeMatch[2], 10) }
+  }
+  return { src: decodedSrc, width: null }
+}
+
 function MarkdownRenderer({ content }) {
   const [copyNotification, setCopyNotification] = useState(false)
+  const [lightboxState, setLightboxState] = useState({ images: [], index: null })
 
   // 일부 환경(IME/모바일 키보드)에서 전각 기호(＞, ＊ 등)가 들어오면 마크다운 문법으로 인식되지 않음
   const normalizeMarkdownSyntax = (md) => {
@@ -105,6 +121,32 @@ function MarkdownRenderer({ content }) {
     () => (content ? normalizeMarkdownSyntax(content) : ""),
     [content]
   )
+
+  // 본문 내 이미지 목록 추출 (라이트박스 갤러리 네비게이션용)
+  const articleImages = useMemo(() => {
+    if (!processedContent) return []
+    const stripped = processedContent.replace(/```[\s\S]*?```/g, "")
+    const collected = []
+    const mdImgRegex = /!\[([^\]]*)\]\(([^)\n]+?)\)/g
+    let match
+    while ((match = mdImgRegex.exec(stripped)) !== null) {
+      const alt = match[1] || ""
+      const rawUrl = match[2].trim().split(/\s+/)[0]
+      const { src: cleanSrc } = parseImageSize(rawUrl)
+      const resolved = getImageUrl(cleanSrc)
+      if (resolved) collected.push({ src: resolved, alt })
+    }
+    return collected
+  }, [processedContent])
+
+  const openLightbox = (src, alt) => {
+    const idx = articleImages.findIndex((item) => item.src === src)
+    if (idx !== -1) {
+      setLightboxState({ images: articleImages, index: idx })
+    } else {
+      setLightboxState({ images: [{ src, alt: alt || "" }], index: 0 })
+    }
+  }
 
   const slugify = (text) => {
     return text
@@ -165,48 +207,35 @@ function MarkdownRenderer({ content }) {
         rehypePlugins={[rehypeRaw]}
         components={{
           img: (props) => {
-            const parseImageSize = (src) => {
-              const decodedSrc = decodeURIComponent(src)
-              const sizeMatch = decodedSrc.match(/^(.+?)(?:\||%7C)(\d+)$/)
-              if (sizeMatch) {
-                return { src: sizeMatch[1], width: parseInt(sizeMatch[2]) }
-              }
-              return { src: decodedSrc, width: null }
-            }
-
-            const { src: originalSrc, width: imageWidth } = parseImageSize(props.src)
+            const { src: originalSrc, width: imageWidth } = parseImageSize(props.src || "")
             const imgSrc = getImageUrl(originalSrc)
-            try { debugImagePath(originalSrc, imgSrc) } catch { /* noop */ }
-            
-            const getResponsiveImageStyle = (width) => {
-              if (!width) return {}
-              const screenWidth = typeof window !== 'undefined' ? window.innerWidth : 1200
-              let maxWidth
-              if (screenWidth <= 480) maxWidth = screenWidth - 32
-              else if (screenWidth <= 768) maxWidth = Math.min(screenWidth - 32, 400)
-              else if (screenWidth <= 1024) maxWidth = Math.min(screenWidth - 64, 600)
-              else maxWidth = width
-              
-              const finalWidth = Math.min(width, maxWidth)
-              return { maxWidth: `${finalWidth}px`, width: `${finalWidth}px`, height: 'auto' }
-            }
-            
-            const imageStyle = getResponsiveImageStyle(imageWidth)
+
+            const wrapperStyle = imageWidth
+              ? { maxWidth: `min(100%, ${imageWidth}px)`, width: "100%" }
+              : undefined
+
             return (
               <div className="markdown-image-container fancy">
-                <div className="image-wrapper" style={imageStyle}>
+                <button
+                  type="button"
+                  className="image-wrapper"
+                  style={wrapperStyle}
+                  onClick={() => openLightbox(imgSrc, props.alt)}
+                  aria-label={props.alt ? `${props.alt} — 클릭하여 확대` : "이미지 클릭하여 확대"}
+                >
                   <img
                     src={imgSrc}
                     alt={props.alt || "이미지"}
                     className="markdown-image"
-                    style={imageStyle}
+                    loading="lazy"
+                    decoding="async"
                     onError={(e) => {
                       e.currentTarget.style.display = "none"
                       const placeholder = e.currentTarget.nextElementSibling
                       if (placeholder) placeholder.style.display = "flex"
                     }}
                   />
-                  <div className="markdown-image-placeholder" style={{display: "none"}}>
+                  <div className="markdown-image-placeholder" style={{ display: "none" }}>
                     <div className="placeholder-content">
                       <div className="placeholder-icon" aria-hidden="true">
                         <svg width="48" height="48" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -216,8 +245,15 @@ function MarkdownRenderer({ content }) {
                       <div className="placeholder-text">이미지를 표시할 수 없습니다</div>
                     </div>
                   </div>
-                  {props.alt ? <div className="hover-caption">{props.alt}</div> : null}
-                </div>
+                  <span className="image-zoom-badge" aria-hidden="true">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <polyline points="15 3 21 3 21 9" />
+                      <polyline points="9 21 3 21 3 15" />
+                      <line x1="21" y1="3" x2="14" y2="10" />
+                      <line x1="3" y1="21" x2="10" y2="14" />
+                    </svg>
+                  </span>
+                </button>
               </div>
             )
           },
@@ -350,6 +386,13 @@ function MarkdownRenderer({ content }) {
       </ReactMarkdown>
 
       {copyNotification && <div className={styles.copyNotification}>코드가 복사되었습니다!</div>}
+
+      <ImageLightbox
+        images={lightboxState.images}
+        currentIndex={lightboxState.index}
+        onClose={() => setLightboxState({ images: [], index: null })}
+        onChangeIndex={(nextIdx) => setLightboxState((prev) => ({ ...prev, index: nextIdx }))}
+      />
     </div>
   )
 }

@@ -6,6 +6,7 @@ import { getProjectById, getRelatedProjects } from "../../utils/projectLoader"
 import MarkdownRenderer from "../MarkdownRenderer/MarkdownRenderer"
 import TableOfContents from "../TableOfContents/TableOfContents"
 import { CoverPlaceholder } from "../ImagePlaceholder/ImagePlaceholder"
+import ImageLightbox from "../ImageLightbox/ImageLightbox"
 import { useTheme } from "../../contexts/ThemeContext"
 import styles from "./ProjectDetail.module.css"
 
@@ -17,6 +18,7 @@ export default function ProjectDetail() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
   const [imageError, setImageError] = useState(false)
+  const [coverZoomOpen, setCoverZoomOpen] = useState(false)
   useTheme()
   const contentRef = useRef(null)
   const heroRef = useRef(null)
@@ -145,12 +147,19 @@ export default function ProjectDetail() {
 
         <div className={styles.coverImageWrapper}>
           {project.coverImage && !imageError ? (
-            <img
-              src={project.coverImage || "/placeholder.svg"}
-              alt={`${project.title} 이미지`}
-              className={styles.coverImage}
-              onError={() => setImageError(true)}
-            />
+            <button
+              type="button"
+              className={styles.coverZoomBtn}
+              onClick={() => setCoverZoomOpen(true)}
+              aria-label={`${project.title} 커버 이미지 확대`}
+            >
+              <img
+                src={project.coverImage || "/placeholder.svg"}
+                alt={`${project.title} 이미지`}
+                className={styles.coverImage}
+                onError={() => setImageError(true)}
+              />
+            </button>
           ) : (
             <div className={styles.placeholderContainer}>
               <CoverPlaceholder title={project.title} />
@@ -290,8 +299,8 @@ export default function ProjectDetail() {
         aria-label="본문 목차"
         style={{ 
           opacity: tocOpacity,
-          pointerEvents: 'auto', // 항상 활성화하여 목차 기능 정상 작동
-          transition: 'opacity 0.3s ease'
+          pointerEvents: tocOpacity > 0 ? 'auto' : 'none',
+          transition: 'opacity 0.25s ease'
         }}
       >
         <TableOfContents content={project.content} containerRef={contentRef} className={styles.projectToc} />
@@ -370,6 +379,12 @@ export default function ProjectDetail() {
           프로젝트 목록으로 돌아가기
         </Link>
       </div>
+      <ImageLightbox
+        images={project.coverImage ? [{ src: project.coverImage, alt: `${project.title} 이미지` }] : []}
+        currentIndex={coverZoomOpen ? 0 : null}
+        onClose={() => setCoverZoomOpen(false)}
+        onChangeIndex={() => {}}
+      />
     </article>
   )
 }

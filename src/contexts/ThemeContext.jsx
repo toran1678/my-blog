@@ -1,6 +1,7 @@
 "use client"
 
 import { createContext, useState, useEffect, useContext } from "react"
+import PropTypes from "prop-types"
 
 // 테마 컨텍스트 생성
 export const ThemeContext = createContext({
@@ -13,21 +14,18 @@ export const useTheme = () => useContext(ThemeContext)
 
 // 테마 프로바이더 컴포넌트
 export function ThemeProvider({ children }) {
-  // 로컬 스토리지에서 테마 불러오기 또는 기본값 설정 (기본값: dark)
-  const [theme, setTheme] = useState("dark")
-
-  // 컴포넌트 마운트 시 로컬 스토리지에서 테마 불러오기
-  useEffect(() => {
-    // 클라이언트 사이드에서만 로컬 스토리지 접근
-    const savedTheme = localStorage.getItem("theme")
-    // 저장된 테마가 있으면 사용
-    if (savedTheme) {
-      setTheme(savedTheme)
-    } else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) {
-      // 시스템 화이트 모드 설정 확인, 그 외에는 dark 유지
-      setTheme("light")
+  const [theme, setTheme] = useState(() => {
+    if (typeof window !== "undefined") {
+      const attr = document.documentElement.getAttribute("data-theme")
+      if (attr === "light" || attr === "dark") return attr
+      const saved = localStorage.getItem("theme")
+      if (saved === "light" || saved === "dark") return saved
+      if (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) {
+        return "light"
+      }
     }
-  }, [])
+    return "dark"
+  })
 
   // 테마 변경 함수
   const toggleTheme = () => {
@@ -38,9 +36,8 @@ export function ThemeProvider({ children }) {
     })
   }
 
-  // 테마 변경 시 HTML 및 body 클래스 업데이트
+  // 테마 변경 시 HTML, body 클래스 및 theme-color 업데이트
   useEffect(() => {
-    // HTML 요소에 테마 클래스 추가
     document.documentElement.setAttribute("data-theme", theme)
 
     if (theme === "dark") {
@@ -55,7 +52,15 @@ export function ThemeProvider({ children }) {
       document.body.classList.remove("dark-theme")
     }
 
+    const themeMeta = document.querySelector('meta[name="theme-color"]')
+    if (themeMeta) {
+      themeMeta.setAttribute("content", theme === "dark" ? "#0d1117" : "#ffffff")
+    }
   }, [theme])
 
   return <ThemeContext.Provider value={{ theme, toggleTheme }}>{children}</ThemeContext.Provider>
+}
+
+ThemeProvider.propTypes = {
+  children: PropTypes.node.isRequired,
 }

@@ -49,52 +49,49 @@
 }
 
 .categoryTab {
-  background-color: var(--white);
-  color: var(--text-color);
-  border: 2px solid var(--medium-gray);
-  padding: 0.6rem 1.8rem;
-  border-radius: 30px;
-  font-size: 1rem;
-  font-weight: 600;
+  background-color: var(--p-card);
+  color: var(--p-ink);
+  border: 1px solid var(--line);
+  padding: 0.55rem 1.5rem;
+  border-radius: 999px;
+  font-size: 0.95rem;
+  font-weight: 500;
   cursor: pointer;
-  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+  transition: background-color 160ms var(--ease), border-color 160ms var(--ease), color 160ms var(--ease);
 }
 
 .categoryTab:hover {
-  background-color: rgba(var(--primary-rgb), 0.05);
-  color: var(--primary-color);
-  border-color: var(--primary-color);
-  transform: translateY(-2px);
+  background-color: var(--p-surface);
+  color: var(--p-link);
+  border-color: var(--p-link);
 }
 
 .categoryTab.activeCategory {
-  background-color: var(--primary-color);
-  color: white;
-  border-color: var(--primary-color);
-  box-shadow: 0 4px 12px rgba(var(--primary-rgb), 0.3);
+  background-color: var(--p-action);
+  color: var(--p-action-ink);
+  border-color: var(--p-action);
 }
 
 /* 다크 모드 카테고리 탭 */
 html.dark-theme .categoryTab,
 [data-theme="dark"] .categoryTab {
-  background-color: var(--bg-primary);
-  border-color: var(--card-border);
-  color: var(--text-color);
+  background-color: var(--p-card);
+  border-color: var(--line);
+  color: var(--p-ink);
 }
 
 html.dark-theme .categoryTab:hover,
 [data-theme="dark"] .categoryTab:hover {
-  background-color: rgba(79, 192, 255, 0.15);
-  color: var(--accent-primary);
-  border-color: var(--accent-primary);
+  background-color: var(--p-surface);
+  color: var(--p-link);
+  border-color: var(--p-link);
 }
 
 html.dark-theme .categoryTab.activeCategory,
 [data-theme="dark"] .categoryTab.activeCategory {
-  background-color: var(--accent-primary) !important;
+  background-color: var(--p-action) !important;
   color: #ffffff !important;
-  border-color: var(--accent-primary) !important;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4) !important;
+  border-color: var(--p-action) !important;
 }
 
 /* 필터 섹션 (프로젝트 페이지와 유사 스타일) */

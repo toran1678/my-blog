@@ -1,35 +1,44 @@
-/* 다크 모드에서 버튼 텍스트 색상 수정 - demoLink 제외하고 다른 버튼들만 적용 */
-html.dark-theme .primaryButton,
-[data-theme="dark"] .primaryButton,
-html.dark-theme button.primary,
-[data-theme="dark"] button.primary,
-html.dark-theme a.primary,
-[data-theme="dark"] a.primary {
-  color: #ffffff !important;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7) !important;
-  font-weight: 700 !important;
-  letter-spacing: 0.5px !important;
-  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+/* 전역 앱 보조 스타일 */
+.not-found-container {
+  max-width: 600px;
+  margin: 5rem auto;
+  padding: 3rem 2rem;
+  text-align: center;
+  background-color: var(--p-card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
 }
 
-/* 다크 모드에서 버튼 배경 색상 수정 */
-html.dark-theme .primaryButton,
-[data-theme="dark"] .primaryButton,
-html.dark-theme button.primary,
-[data-theme="dark"] button.primary,
-html.dark-theme a.primary,
-[data-theme="dark"] a.primary {
-  background-color: #60c9ff !important;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3) !important;
+.not-found-container h1 {
+  font-size: clamp(3rem, 6vw, 4.5rem);
+  font-family: var(--font-mono);
+  margin-bottom: 0.75rem;
+  color: var(--p-ink);
 }
 
-/* 다크 모드에서 버튼 호버 효과 */
-html.dark-theme .primaryButton:hover,
-[data-theme="dark"] .primaryButton:hover,
-html.dark-theme button.primary:hover,
-[data-theme="dark"] button.primary:hover,
-html.dark-theme a.primary:hover,
-[data-theme="dark"] a.primary:hover {
-  background-color: #7ad5ff !important;
-  box-shadow: 0 6px 15px rgba(0, 0, 0, 0.4) !important;
+.not-found-container h2 {
+  font-size: 1.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.not-found-container p {
+  color: var(--p-muted);
+  margin-bottom: 2rem;
+}
+
+.home-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--btn-h);
+  padding: 0 24px;
+  border-radius: var(--r-btn);
+  background-color: var(--p-action);
+  color: var(--p-action-ink);
+  font-weight: 500;
+  transition: background-color var(--m-in) var(--ease), transform var(--m-in) var(--ease);
+}
+
+.home-button:hover {
+  transform: translateY(-1px);
 }

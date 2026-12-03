@@ -1,13 +1,14 @@
 "use client"
 
 import { useState } from "react"
-import { Link } from "react-router-dom"
+import { Link, useNavigate } from "react-router-dom"
 import { ThumbnailPlaceholder } from "../ImagePlaceholder/ImagePlaceholder"
 import styles from "./ProjectCard.module.css"
 import PropTypes from "prop-types"
 
 export default function ProjectCard({ id, title, summary, image, tags = [], date, type, period }) {
   const [imageError, setImageError] = useState(false)
+  const navigate = useNavigate()
 
   // 날짜 포맷팅 함수
   const formatDate = (dateString) => {
@@ -27,7 +28,7 @@ export default function ProjectCard({ id, title, summary, image, tags = [], date
 
     // 프로젝트 목록 페이지로 이동하고 해당 태그로 필터링
     // URL 파라미터로 태그 정보 전달
-    window.location.href = `/my-blog/projects?tag=${encodeURIComponent(tag)}`
+    navigate(`/projects?tag=${encodeURIComponent(tag)}`)
   }
 
   return (

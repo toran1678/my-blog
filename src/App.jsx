@@ -15,9 +15,17 @@ import SearchPage from "./pages/SearchPage/SearchPage"
 import { useEffect } from "react"
 import "./App.css"
 
-// 스크롤 위치 초기화 컴포넌트
+// 스크롤 위치 초기화 및 trailing slash URL 정규화 컴포넌트
 function ScrollToTop() {
-  const { pathname, hash } = useLocation()
+  const { pathname, search, hash } = useLocation()
+
+  useEffect(() => {
+    const rawPathname = window.location.pathname
+    if (rawPathname.length > 1 && rawPathname.endsWith("/")) {
+      const normalized = rawPathname.replace(/\/+$/, "")
+      window.history.replaceState(null, "", normalized + window.location.search + window.location.hash)
+    }
+  }, [pathname, search, hash])
 
   useEffect(() => {
     // pathname이나 hash가 변경될 때마다 맨 위로(혹은 hash 위치로) 스크롤

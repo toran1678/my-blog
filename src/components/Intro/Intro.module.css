@@ -166,12 +166,12 @@
 }
 
 .skillCard {
-  background: var(--white);
-  border: 1px solid rgba(0, 0, 0, 0.03);
+  background: var(--p-card);
+  border: 1px solid var(--line);
   border-radius: 16px;
   padding: 1.5rem;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  box-shadow: var(--box-shadow);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
 }
 
 .skillCard:hover {
@@ -316,11 +316,11 @@
 }
 
 .projectCard {
-  background: var(--white);
-  border: 1px solid rgba(0, 0, 0, 0.03);
+  background: var(--p-card);
+  border: 1px solid var(--line);
   border-radius: 16px;
   padding: 1.5rem;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+  box-shadow: var(--box-shadow);
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
@@ -356,10 +356,12 @@
 }
 
 .projectDate {
+  font-family: var(--font-mono);
   font-size: 0.78rem;
-  font-weight: 700;
-  color: var(--white);
-  background: var(--primary-color);
+  font-weight: 500;
+  color: var(--p-muted);
+  background: var(--p-surface);
+  border: 1px solid var(--line);
   padding: 0.25rem 0.7rem;
   border-radius: 999px;
   white-space: nowrap;
@@ -391,155 +393,157 @@
 }
 
 /* ═══════════════════════════
-   Education
+   Education (Minimal Ruled Timeline)
 ═══════════════════════════ */
-.eduList {
+.eduTimeline {
+  background: var(--p-card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+}
+
+.eduRow {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 1rem;
-}
-
-.eduCard {
-  display: flex;
-  align-items: center;
+  grid-template-columns: 180px 1fr;
+  align-items: start;
   gap: 1.5rem;
-  background: var(--white);
-  border: 1px solid rgba(0, 0, 0, 0.03);
-  border-radius: 16px;
-  padding: 1.5rem;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  padding: 1.35rem 1.75rem;
+  border-bottom: 1px solid var(--line);
+  transition: background-color 160ms var(--ease);
 }
 
-.eduCard:hover {
-  transform: translateX(6px);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05);
+.eduRow:last-child {
+  border-bottom: none;
 }
 
-.eduBadge {
-  width: 56px;
-  height: 56px;
-  border-radius: 14px;
+.eduRow:hover {
+  background-color: var(--p-surface);
+}
+
+.eduPeriodCol {
   display: flex;
   align-items: center;
-  justify-content: center;
-  color: #fff;
+  gap: 0.65rem;
+  padding-top: 0.25rem;
+}
+
+.eduDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--line-strong);
   flex-shrink: 0;
 }
 
+.eduDotActive {
+  background-color: var(--p-accent);
+}
+
+.eduPeriod {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--p-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
 .eduInfo {
-  flex: 1;
+  min-width: 0;
 }
 
 .eduSchool {
-  font-size: 1.1rem;
-  font-weight: 700;
-  color: var(--secondary-color);
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--p-ink);
   margin: 0 0 0.25rem;
 }
 
 .eduDegree {
-  font-size: 0.9rem;
-  color: var(--text-light);
-  margin: 0 0 0.2rem;
-}
-
-.eduDetails {
-  list-style: none;
-  padding: 0;
-  margin: 0.8rem 0 0;
-  font-size: 0.9rem;
-  color: var(--text-color);
-  line-height: 1.6;
-}
-
-.eduDetails li {
-  position: relative;
-  padding-left: 1rem;
-  margin-bottom: 0.4rem;
-}
-
-.eduDetails li::before {
-  content: "•";
-  position: absolute;
-  left: 0;
-  color: var(--primary-color);
-  font-weight: bold;
-}
-
-.eduPeriod {
-  font-size: 0.82rem;
-  font-weight: 600;
-  color: var(--primary-color);
+  font-size: 0.92rem;
+  color: var(--p-muted);
   margin: 0;
 }
 
+.eduMetaRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.6rem;
+}
+
+.eduDetailChip {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--p-link);
+  background-color: var(--p-accent-soft);
+  padding: 0.2rem 0.6rem;
+  border-radius: 6px;
+}
+
 /* ═══════════════════════════
-   Certification
+   Certification (3-Column Clean Grid)
 ═══════════════════════════ */
-.certList {
+.certGrid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1rem;
 }
 
 .certCard {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  background: var(--white);
-  border: 1px solid rgba(0, 0, 0, 0.03);
-  border-radius: 16px;
-  padding: 1.2rem 1.5rem;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
-  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+  flex-direction: column;
+  background: var(--p-card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: 1.35rem 1.4rem;
+  transition: transform 160ms var(--ease), border-color 160ms var(--ease), box-shadow 160ms var(--ease);
 }
 
 .certCard:hover {
-  transform: translateX(6px);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.04);
-  border-color: rgba(52, 152, 219, 0.25);
+  transform: translateY(-2px);
+  border-color: var(--line-strong);
+  box-shadow: var(--box-shadow-hover);
 }
 
-.certLeft {
+.certTop {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  justify-content: space-between;
+  margin-bottom: 0.9rem;
 }
 
 .certIcon {
-  width: 42px;
-  height: 42px;
-  border-radius: 12px;
-  background: rgba(52, 152, 219, 0.1);
-  color: var(--primary-color);
-  display: flex;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: var(--p-surface);
+  border: 1px solid var(--line);
+  color: var(--p-muted);
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
+}
+
+.certDate {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--p-muted);
+  font-variant-numeric: tabular-nums;
 }
 
 .certName {
   font-size: 1rem;
-  font-weight: 700;
-  color: var(--secondary-color);
-  margin: 0 0 0.2rem;
+  font-weight: 600;
+  color: var(--p-ink);
+  margin: 0 0 0.25rem;
 }
 
 .certIssuer {
-  font-size: 0.82rem;
-  color: var(--text-light);
+  font-size: 0.85rem;
+  color: var(--p-muted);
   margin: 0;
-}
-
-.certDate {
-  font-size: 0.82rem;
-  font-weight: 700;
-  color: var(--primary-color);
-  background: rgba(52, 152, 219, 0.1);
-  padding: 0.3rem 0.85rem;
-  border-radius: 999px;
-  white-space: nowrap;
 }
 
 /* ═══════════════════════════
@@ -549,15 +553,10 @@ html.dark-theme .skillCard,
 [data-theme="dark"] .skillCard,
 html.dark-theme .projectCard,
 [data-theme="dark"] .projectCard,
-html.dark-theme .eduCard,
-[data-theme="dark"] .eduCard,
-html.dark-theme .certCard,
-[data-theme="dark"] .certCard,
 html.dark-theme .bioCard,
 [data-theme="dark"] .bioCard {
-  background: rgba(255, 255, 255, 0.02) !important;
-  border-color: rgba(255, 255, 255, 0.04) !important;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2) !important;
+  background: var(--p-card);
+  border-color: var(--line);
 }
 
 html.dark-theme .bioClosing,
@@ -624,8 +623,7 @@ html.dark-theme .certIssuer,
   .skillsGrid,
   .projectsGrid,
   .bioGrid,
-  .eduList,
-  .certList {
+  .certGrid {
     grid-template-columns: 1fr;
   }
 }
@@ -648,10 +646,10 @@ html.dark-theme .certIssuer,
     font-size: 2rem;
   }
 
-  .certCard {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.75rem;
+  .eduRow {
+    grid-template-columns: 1fr;
+    gap: 0.45rem;
+    padding: 1.15rem 1.25rem;
   }
 
   .sectionTitle {

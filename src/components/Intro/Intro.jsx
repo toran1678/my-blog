@@ -121,59 +121,35 @@ const projects = [
   },
 ]
 
-const CapIcon = () => (
-  <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-    <path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3zM5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z" />
-  </svg>
-)
-
-const BuildingIcon = () => (
-  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M14 22v-4a2 2 0 1 0-4 0v4" />
-    <path d="m18 10 4 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8l4-2" />
-    <path d="M18 5v17" />
-    <path d="m4 6 8-4 8 4" />
-    <path d="M6 5v17" />
-    <circle cx="12" cy="9" r="2" />
-  </svg>
-)
-
 const educations = [
+  {
+    school: "안양대학교 지식재산융합과정",
+    degree: "지식재산융합 소단위 전공 이수",
+    period: "2024 – 2025.12",
+    details: ["특허 출원번호 10-2025-0189295"],
+    current: true,
+  },
   {
     school: "안양대학교",
     degree: "소프트웨어학과 학사",
     period: "2020 – 2025",
-    Icon: CapIcon,
-    color: "#3498db",
   },
   {
     school: "인천정보산업고등학교",
     degree: "전산과",
     period: "2017 – 2019",
-    Icon: BuildingIcon,
-    color: "#27ae60",
-  },
-  {
-    school: "안양대학교 지식재산융합과정",
-    degree: "지식재산융합 소단위 전공 이수 및 실무 역량 강화",
-    period: "2024 – 2025.12",
-    details: [
-      "출원번호: 10-2025-0189295",
-    ],
-    Icon: CapIcon,
-    color: "#8e44ad",
   },
 ]
 
 const CertBadgeIcon = () => (
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <circle cx="12" cy="8" r="6" />
     <path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11" />
   </svg>
 )
 
 const CarIcon = () => (
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d="M5 17H3a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1l2-4h10l2 4h1a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-2" />
     <circle cx="7.5" cy="17.5" r="2.5" />
     <circle cx="16.5" cy="17.5" r="2.5" />
@@ -336,22 +312,24 @@ export default function Intro() {
       {/* ── Education ── */}
       <section className={styles.section} ref={addRef}>
         <SectionTitle>Education</SectionTitle>
-        <div className={styles.eduList}>
+        <div className={styles.eduTimeline}>
           {educations.map((e) => (
-            <div key={e.school} className={styles.eduCard}>
-              <div className={styles.eduBadge} style={{ background: e.color }}>
-                <e.Icon />
+            <div key={e.school} className={styles.eduRow}>
+              <div className={styles.eduPeriodCol}>
+                <span className={`${styles.eduDot} ${e.current ? styles.eduDotActive : ""}`} aria-hidden="true" />
+                <span className={styles.eduPeriod}>{e.period}</span>
               </div>
               <div className={styles.eduInfo}>
                 <h3 className={styles.eduSchool}>{e.school}</h3>
                 <p className={styles.eduDegree}>{e.degree}</p>
-                <p className={styles.eduPeriod}>{e.period}</p>
                 {e.details && (
-                  <ul className={styles.eduDetails}>
+                  <div className={styles.eduMetaRow}>
                     {e.details.map((detail, idx) => (
-                      <li key={idx}>{detail}</li>
+                      <span key={idx} className={styles.eduDetailChip}>
+                        {detail}
+                      </span>
                     ))}
-                  </ul>
+                  </div>
                 )}
               </div>
             </div>
@@ -362,19 +340,17 @@ export default function Intro() {
       {/* ── Certification ── */}
       <section className={styles.section} ref={addRef}>
         <SectionTitle>Certification</SectionTitle>
-        <div className={styles.certList}>
+        <div className={styles.certGrid}>
           {certifications.map((c) => (
             <div key={c.name} className={styles.certCard}>
-              <div className={styles.certLeft}>
-                <div className={styles.certIcon}>
+              <div className={styles.certTop}>
+                <span className={styles.certIcon} aria-hidden="true">
                   <c.Icon />
-                </div>
-                <div>
-                  <h3 className={styles.certName}>{c.name}</h3>
-                  <p className={styles.certIssuer}>{c.issuer}</p>
-                </div>
+                </span>
+                <span className={styles.certDate}>{c.date}</span>
               </div>
-              <span className={styles.certDate}>{c.date}</span>
+              <h3 className={styles.certName}>{c.name}</h3>
+              <p className={styles.certIssuer}>{c.issuer}</p>
             </div>
           ))}
         </div>

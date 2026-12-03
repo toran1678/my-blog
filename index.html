@@ -1,64 +1,76 @@
 <!doctype html>
-<html lang="en">
+<html lang="ko" data-type="software" data-radius="soft" data-buttons="solid">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="./favicon2.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>toran's Blog</title>
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="site-kind" content="software" />
+    <meta name="page-type" content="software" />
     
     <!-- Google Search Console 인증 -->
     <meta name="google-site-verification" content="Pl0vke1tAtoLXtggDYnTaRFJJMVLkVzY7UlFRL3DLFI" />
     
     <!-- SEO 메타 태그 -->
-    <meta name="description" content="toran의 개발 블로그 - 프로그래밍, 프로젝트, 기술 이야기를 공유합니다." />
-    <meta name="keywords" content="개발, 프로그래밍, 블로그, React, JavaScript, 포트폴리오" />
+    <meta name="description" content="toran의 개발 블로그 - 웹 프론트엔드, 백엔드, AI 프로젝트와 학습 기록을 공유합니다." />
+    <meta name="keywords" content="개발, 프로그래밍, 블로그, React, JavaScript, AI, 포트폴리오" />
     <meta name="author" content="toran" />
     
     <!-- Open Graph 메타 태그 (소셜 미디어 공유용) -->
     <meta property="og:title" content="toran's Blog" />
-    <meta property="og:description" content="toran의 개발 블로그 - 프로그래밍, 프로젝트, 기술 이야기를 공유합니다." />
+    <meta property="og:description" content="toran의 개발 블로그 - 웹 프론트엔드, 백엔드, AI 프로젝트와 학습 기록을 공유합니다." />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://toran1678.github.io/my-blog/" />
+    <meta property="og:url" content="https://toran1678.github.io/my-blog" />
     <meta property="og:image" content="https://toran1678.github.io/my-blog/images/profile.png" />
-    
-    <style>
-      /* 다크 모드에서 버튼 텍스트 가독성 향상을 위한 긴급 스타일 */
-      html.dark-theme .primaryButton,
-      [data-theme="dark"] .primaryButton,
-      html.dark-theme .demoLink,
-      [data-theme="dark"] .demoLink {
-        color: #FFFFFF !important;
-        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7) !important;
-        font-weight: 700 !important;
-        background-color: #00b4ff !important;
-      }
-    </style>
+
+    <!-- Fonts: Bricolage Grotesque + Figtree + DM Mono + Pretendard -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..700&family=Figtree:wght@400..600&family=DM+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
+    />
+
     <base href="/my-blog/" />
     <script>
-      // 404.html에서 /?p=... 로 넘어온 경우, React가 뜨기 전에 원래 경로로 복원
+      // 404.html에서 /?p=... 로 넘어온 경우 원래 경로로 복원하고, /my-blog/ 같은 trailing slash를 /my-blog 로 정규화
       (function () {
+        var base = "/my-blog";
         var params = new URLSearchParams(window.location.search);
         var p = params.get("p");
-        if (!p) return;
 
-        var q = params.get("q") || "";
-        try {
-          p = decodeURIComponent(p);
-        } catch (e) {}
-        try {
-          q = decodeURIComponent(q);
-        } catch (e) {}
+        if (p) {
+          var q = params.get("q") || "";
+          try {
+            p = decodeURIComponent(p);
+          } catch (e) {}
+          try {
+            q = decodeURIComponent(q);
+          } catch (e) {}
 
-        var base = "/my-blog";
-        var nextUrl = base + (p.startsWith("/") ? p : "/" + p) + q;
-        window.history.replaceState(null, "", nextUrl);
+          var cleanP = p.replace(/\/+$/, "");
+          var nextUrl = (!cleanP || cleanP === "/") ? (base + q) : (base + (cleanP.startsWith("/") ? cleanP : "/" + cleanP) + q);
+          window.history.replaceState(null, "", nextUrl);
+          return;
+        }
+
+        var pathname = window.location.pathname;
+        if (pathname.length > 1 && pathname.endsWith("/")) {
+          var normalized = pathname.replace(/\/+$/, "");
+          window.history.replaceState(null, "", normalized + window.location.search + window.location.hash);
+        }
       })();
     </script>
     <script>
       (function() {
         try {
           var savedTheme = localStorage.getItem("theme");
-          var theme = "dark"; // Default to dark
+          var theme = "dark";
           
           if (savedTheme === "light") {
             theme = "light";
@@ -73,6 +85,10 @@
             document.documentElement.classList.add("dark-theme");
           } else {
             document.documentElement.classList.add("light-theme");
+          }
+          var themeMeta = document.querySelector('meta[name="theme-color"]');
+          if (themeMeta) {
+            themeMeta.setAttribute("content", theme === "dark" ? "#0d1117" : "#ffffff");
           }
         } catch (e) {}
       })();
