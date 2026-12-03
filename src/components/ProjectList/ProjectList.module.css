@@ -86,21 +86,23 @@ html.dark-theme .resultCountBadge,
 }
 
 .clearFilterButton {
-  background-color: var(--primary-color);
-  color: white;
-  border: none;
-  border-radius: 4px;
-  padding: 0.5rem 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--p-action);
+  color: var(--p-action-ink);
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 0.58rem 1.3rem;
   cursor: pointer;
-  font-size: 0.9rem;
-  font-weight: 500;
-  transition: all 0.3s ease;
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition: background-color 160ms var(--ease), transform 160ms var(--ease);
 }
 
 .clearFilterButton:hover {
-  background-color: var(--primary-dark);
-  transform: translateY(-2px);
-  box-shadow: 0 4px 8px rgba(var(--primary-rgb), 0.3);
+  background-color: var(--p-accent-hover);
+  transform: translateY(-1px);
 }
 
 .projectGrid {
@@ -150,26 +152,44 @@ html.dark-theme .resultCountBadge,
 /* 빈 상태 */
 .emptyState {
   grid-column: 1 / -1;
+  width: min(100%, 520px);
+  margin: 1.5rem auto 2.5rem;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 4rem 2rem;
-  background-color: rgba(var(--primary-rgb), 0.05);
-  border-radius: var(--border-radius);
+  padding: 2.75rem 1.75rem;
+  background-color: var(--p-card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
   text-align: center;
 }
 
-.emptyIcon {
-  color: var(--text-light);
-  margin-bottom: 1.5rem;
-  opacity: 0.7;
+.emptyIconBadge {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background-color: var(--p-surface);
+  border: 1px solid var(--line);
+  color: var(--p-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1.1rem;
 }
 
-.emptyMessage {
-  font-size: 1.2rem;
-  color: var(--text-light);
-  margin-bottom: 1.5rem;
+.emptyTitle {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--p-ink);
+  margin: 0 0 0.4rem;
+}
+
+.emptySub {
+  font-size: 0.88rem;
+  color: var(--p-muted);
+  margin: 0 0 1.4rem;
+  line-height: 1.5;
 }
 
 /* 페이지네이션 (PostList와 일관되는 스타일) */

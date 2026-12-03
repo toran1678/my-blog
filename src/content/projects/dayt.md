@@ -1,7 +1,7 @@
 ---
 title: "DayT - AI 데이트 코스 설계 & 실시간 공동 편집 플랫폼"
 date: "2026-11-30"
-tags: [Next.js, Spring Boot, FastAPI, PostGIS, Gemini]
+tags: [Next.js, Spring Boot, FastAPI]
 excerpt: "맛집·카페·전시·액티비티 반경 탐색과 블로그 기반 품질 검증, Gemini AI 데이트 코스 설계, WebSocket 실시간 공동 편집, 데이트 일기장을 하나의 모노레포로 구현한 웹 서비스입니다."
 coverImage: "/my-blog/images/project_img/dayt/spot-explore.png"
 demoUrl: "https://dayt.date"

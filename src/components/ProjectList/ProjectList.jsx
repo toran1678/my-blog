@@ -173,25 +173,31 @@ export default function ProjectList() {
           ))
         ) : (
           <div className={styles.emptyState}>
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="64"
-              height="64"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className={styles.emptyIcon}
-            >
-              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
-              <line x1="12" y1="9" x2="12" y2="13"></line>
-              <line x1="12" y1="17" x2="12.01" y2="17"></line>
-            </svg>
-            <p className={styles.emptyMessage}>선택한 태그에 해당하는 프로젝트가 없습니다.</p>
-            <button className={styles.clearFilterButton} onClick={() => handleTagSelect(null)}>
-              모든 프로젝트 보기
+            <div className={styles.emptyIconBadge} aria-hidden="true">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" />
+              </svg>
+            </div>
+            <p className={styles.emptyTitle}>
+              {selectedTag
+                ? `#${selectedTag} 태그에 해당하는 프로젝트가 없습니다`
+                : "등록된 프로젝트가 없습니다"}
+            </p>
+            <p className={styles.emptySub}>
+              다른 태그를 선택하거나 전체 프로젝트 목록을 확인해 보세요.
+            </p>
+            <button type="button" className={styles.clearFilterButton} onClick={() => handleTagSelect(null)}>
+              전체 프로젝트 보기
             </button>
           </div>
         )}

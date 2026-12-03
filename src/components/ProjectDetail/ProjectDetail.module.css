@@ -75,47 +75,32 @@
 .projectTags {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.8rem;
+  gap: 0.55rem;
   justify-content: center;
   margin-bottom: 1.5rem;
 }
 
 .tag {
-  background-color: rgba(var(--primary-rgb), 0.1);
-  color: var(--primary-color);
-  padding: 0.4rem 1rem;
-  border-radius: 20px;
-  font-size: 0.9rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  background-color: var(--p-surface);
+  color: var(--p-ink);
+  border: 1px solid var(--line);
+  padding: 0.36rem 0.82rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
   font-weight: 500;
-  text-decoration: none;
-  transition: all 0.3s ease;
-  cursor: pointer; /* 커서 포인터 추가 */
-  display: inline-block; /* 인라인 블록으로 변경 */
+  line-height: 1.3;
+  cursor: pointer;
+  transition: background-color 160ms var(--ease), border-color 160ms var(--ease), color 160ms var(--ease), transform 160ms var(--ease);
 }
 
 .tag:hover {
-  background-color: var(--primary-color);
-  color: white;
-  transform: translateY(-2px);
-  box-shadow: 0 4px 8px rgba(var(--primary-rgb), 0.2);
-  text-decoration: none;
-}
-
-/* 다크 모드에서 태그 스타일 개선 */
-html.dark-theme .tag,
-[data-theme="dark"] .tag {
-  background-color: rgba(79, 192, 255, 0.3) !important;
-  color: #ffffff !important;
-  font-weight: 600 !important;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7) !important;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2) !important;
-}
-
-html.dark-theme .tag:hover,
-[data-theme="dark"] .tag:hover {
-  background-color: rgba(79, 192, 255, 0.5) !important;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3) !important;
-  text-decoration: none !important;
+  background-color: var(--p-accent-soft);
+  border-color: var(--p-link);
+  color: var(--p-link);
+  transform: translateY(-1px);
 }
 
 .coverImageWrapper {

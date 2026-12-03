@@ -1,7 +1,7 @@
 ---
 title: "AI 기반 가상 피팅 및 커뮤니티 서비스 Fashion Guys"
 date: "2025-12-26"
-tags: [AI, Virtual Fitting, FastAPI, React, OOTDiffusion, DensePose, Python, MySQL]
+tags: [AI, FastAPI, React, Python, MySQL]
 excerpt: "OOTDiffusion을 활용한 AI 가상 피팅 기술과 소셜 네트워킹을 결합한 차세대 패션 플랫폼입니다. 실제 의류를 착용하지 않고도 AI가 생성한 가상 피팅 결과를 미리 확인하고, 다른 사용자들과 패션 콘텐츠를 공유·소통할 수 있는 종합 패션 서비스입니다."
 coverImage: "/my-blog/images/project_img/virtual-fitting/main.png"
 repoUrl: "https://github.com/toran1678/VirtualFitting"

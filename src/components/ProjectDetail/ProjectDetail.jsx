@@ -165,9 +165,14 @@ export default function ProjectDetail() {
           {project.tags && (
             <div className={styles.projectTags}>
               {project.tags.map((tag) => (
-                <span key={tag} className={styles.tag} onClick={(e) => handleTagClick(e, tag)}>
+                <button
+                  type="button"
+                  key={tag}
+                  className={styles.tag}
+                  onClick={(e) => handleTagClick(e, tag)}
+                >
                   {tag}
-                </span>
+                </button>
               ))}
             </div>
           )}

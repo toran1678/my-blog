@@ -306,33 +306,40 @@ export default function PostList() {
           })
         ) : (
           <div className={styles.emptyState}>
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="64"
-              height="64"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className={styles.emptyIcon}
-            >
-              <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path>
-              <polyline points="14 2 14 8 20 8"></polyline>
-              <line x1="12" y1="18" x2="12" y2="12"></line>
-              <line x1="9" y1="15" x2="15" y2="15"></line>
-            </svg>
-            <p className={styles.emptyMessage}>
-              {selectedTag 
-                ? "선택한 태그에 해당하는 게시글이 없습니다." 
-                : "해당 카테고리에 게시글이 없습니다."}
+            <div className={styles.emptyIconBadge} aria-hidden="true">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+              </svg>
+            </div>
+            <p className={styles.emptyTitle}>
+              {selectedTag
+                ? `#${selectedTag} 태그에 해당하는 게시글이 없습니다`
+                : selectedCategory === "전체"
+                  ? "아직 작성된 게시글이 없습니다"
+                  : `아직 '${selectedCategory}' 카테고리에 글이 없습니다`}
             </p>
-            <button className={styles.clearFilterButton} onClick={() => {
-              handleTagSelect(null)
-              setSelectedCategory("전체")
-            }}>
-              모든 게시글 보기
+            <p className={styles.emptySub}>
+              다른 카테고리를 선택하거나 전체 글 목록을 확인해 보세요.
+            </p>
+            <button
+              type="button"
+              className={styles.clearFilterButton}
+              onClick={() => {
+                handleTagSelect(null)
+                setSelectedCategory("전체")
+              }}
+            >
+              전체 게시글 보기
             </button>
           </div>
         )}
