@@ -214,7 +214,7 @@ export default function PostList() {
       )}
 
 
-      <div className={styles.postList}>
+      <div key={`${selectedCategory}-${selectedTag || "all"}-${currentPage}`} className={styles.postList}>
         {visiblePosts.length > 0 ? (
           visiblePosts.map((post) => {
             const readingTime = calculateReadingTime(post.content || "")

@@ -1,3 +1,23 @@
+@keyframes detailReveal {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes contentFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 .projectDetail {
   max-width: 900px;
   margin: 0 auto;
@@ -35,6 +55,7 @@
 
 .projectHero {
   margin-bottom: 2rem;
+  animation: detailReveal 340ms var(--ease-enter) both;
 }
 
 .projectHeader {
@@ -126,21 +147,10 @@ html.dark-theme .tag:hover,
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.5s ease;
+  transition: transform 420ms var(--ease);
 }
 
-.coverImageWrapper:hover .coverZoomBtn {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  border: none;
-  padding: 0;
-  background: transparent;
-  cursor: zoom-in;
-}
-
-.coverImage {
+.coverImageWrapper:hover .coverImage {
   transform: scale(1.02);
 }
 
@@ -239,114 +249,76 @@ html.dark-theme .repoLink:hover,
   color: white !important;
 }
 
-/* 프로젝트 메타 정보 스타일 */
-.projectMetaContainer {
+/* 프로젝트 메타 정보 스타일 (컴팩트 4행 리스트) */
+.projectMetaList {
+  margin: 1.75rem auto 2.25rem;
+  padding: 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  animation: detailReveal 360ms var(--ease-enter) 55ms both;
+}
+
+.metaRow {
   display: flex;
-  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
   gap: 1.5rem;
-  margin: 2rem auto;
-  padding: 1.5rem 2rem;
-  background-color: var(--card-bg, #ffffff); 
-  border-radius: 12px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
-  /* 프로젝트 본문과 좌우 여백을 얼추 비슷하게 맞춥니다 */
-  border: 1px solid var(--border-color, #eaeaea);
+  padding: 0.72rem 0.35rem;
+  border-bottom: 1px solid var(--line);
+  transition: background-color 150ms var(--ease);
 }
 
-.metaItem {
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-  flex: 1;
-  min-width: 140px;
+.metaRow:last-child {
+  border-bottom: none;
 }
 
-.metaItemSkills {
-  flex-basis: 100%; /* Force to full width on a new line */
-  margin-top: 0.5rem;
-  padding-top: 1.5rem;
-  border-top: 1px dashed var(--border-color, #eaeaea);
+.metaRow:hover {
+  background-color: var(--p-surface);
 }
 
-.metaLabelGroup {
-  display: flex;
+.metaTerm {
+  display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  color: var(--gray, #7f8c8d);
+  gap: 0.45rem;
+  flex-shrink: 0;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--p-muted);
 }
 
 .metaIcon {
-  width: 16px;
-  height: 16px;
-  opacity: 0.8;
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  opacity: 0.85;
 }
 
-.metaLabel {
-  font-size: 0.85rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
-}
-
-.metaValue {
-  font-size: 0.95rem;
-  color: var(--text-color, #2c3e50);
+.metaDesc {
+  margin: 0;
+  font-size: 0.92rem;
   font-weight: 500;
-  line-height: 1.4;
+  color: var(--p-ink);
+  text-align: right;
+  line-height: 1.45;
+  word-break: keep-all;
 }
 
-.metaSkills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.metaSkillTag {
-  font-size: 0.85rem;
-  padding: 0.2rem 0.6rem;
-  background-color: var(--bg-color, #f8f9fa); 
-  color: var(--primary-color, #3498db);
-  border-radius: 6px;
-  border: 1px solid var(--border-color, #eaeaea);
-  font-weight: 500;
-  transition: all 0.2s ease;
-  cursor: default;
-}
-
-.metaSkillTag:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.08);
-  border-color: var(--primary-color, #3498db);
-}
-
-/* 다크 모드 통합 지원 */
-html.dark-theme .projectMetaContainer,
-[data-theme="dark"] .projectMetaContainer {
-  background-color: rgba(30, 32, 37, 0.4);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  box-shadow: 0 4px 20px rgba(0,0,0,0.15);
-}
-
-html.dark-theme .metaItemSkills,
-[data-theme="dark"] .metaItemSkills {
-  border-top-color: rgba(255, 255, 255, 0.1);
-}
-
-html.dark-theme .metaSkillTag,
-[data-theme="dark"] .metaSkillTag {
-  background-color: rgba(0, 0, 0, 0.2);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  color: var(--primary-light, #5dade2);
-}
-
-html.dark-theme .metaSkillTag:hover,
-[data-theme="dark"] .metaSkillTag:hover {
-  border-color: var(--primary-light, #5dade2);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+.metaDescMono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
 .projectContentWrapper {
   position: relative;
+  animation: contentFade 360ms var(--ease-enter) 90ms both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .projectHero,
+  .projectMetaList,
+  .projectContentWrapper {
+    animation: none;
+  }
 }
 
 .projectContent {
@@ -580,6 +552,19 @@ html.dark-theme .metaSkillTag:hover,
 
   .relatedProjectsGrid {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .metaRow {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+    padding: 0.65rem 0.2rem;
+  }
+
+  .metaDesc {
+    text-align: left;
   }
 }
 

@@ -156,7 +156,7 @@ export default function ProjectList() {
       )}
 
 
-      <div className={styles.projectGrid}>
+      <div key={`${selectedTag || "all"}-${currentPage}`} className={styles.projectGrid}>
         {visibleProjects.length > 0 ? (
           visibleProjects.map((project) => (
             <ProjectCard

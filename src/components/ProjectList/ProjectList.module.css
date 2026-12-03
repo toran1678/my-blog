@@ -1,8 +1,20 @@
+@keyframes gridFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 .projectsContainer {
   width: 100%;
   max-width: 1200px;
   margin: 0 auto;
   padding: 0 1rem;
+  animation: gridFadeIn 320ms var(--ease-enter) both;
 }
 
 .projectsHeader {
@@ -96,6 +108,14 @@ html.dark-theme .resultCountBadge,
   grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
   gap: 2.5rem;
   width: 100%;
+  animation: gridFadeIn 260ms var(--ease-enter) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .projectsContainer,
+  .projectGrid {
+    animation: none;
+  }
 }
 
 /* 로딩 상태 */

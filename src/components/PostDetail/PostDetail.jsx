@@ -145,7 +145,7 @@ export default function PostDetail() {
   }, [post])
 
   if (loading) {
-    return <div className={styles.postDetail} style={{ minHeight: "65vh" }} aria-busy="true" />
+    return <div className={styles.postDetailContainer} style={{ minHeight: "65vh" }} aria-busy="true" />
   }
 
   if (error) {
@@ -163,7 +163,7 @@ export default function PostDetail() {
   ).padStart(2, "0")}`
 
   return (
-    <div className={styles.postDetailContainer}>
+    <div key={post.slug} className={styles.postDetailContainer}>
       <div className={styles.postNavigation}>
         <Link to="/posts" className={styles.backLink}>
           <svg

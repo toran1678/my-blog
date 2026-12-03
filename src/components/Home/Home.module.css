@@ -237,17 +237,41 @@
 }
 
 .appFrameBody {
-  min-height: 248px;
-  padding: 0.35rem 0;
-}
-
-.frameList {
-  list-style: none;
-  margin: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 224px;
   padding: 0;
 }
 
+@keyframes tabListFade {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.frameList {
+  display: grid;
+  grid-template-rows: repeat(4, minmax(56px, 1fr));
+  flex: 1;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  animation: tabListFade 220ms var(--ease-enter) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frameList {
+    animation: none;
+  }
+}
+
 .frameRow {
+  display: flex;
   border-bottom: 1px solid var(--line);
 }
 
@@ -257,10 +281,11 @@
 
 .frameRowLink {
   display: flex;
+  width: 100%;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  padding: 0.92rem 1.25rem;
+  padding: 0 1.25rem;
   color: var(--p-ink);
   transition: background-color var(--m-in) var(--ease);
 }
@@ -278,12 +303,14 @@
 
 .frameBadge {
   flex-shrink: 0;
+  min-width: 62px;
+  text-align: center;
   font-family: var(--font-mono);
   font-size: 0.75rem;
   font-weight: 600;
   color: var(--p-link);
   background-color: var(--p-accent-soft);
-  padding: 0.2rem 0.55rem;
+  padding: 0.22rem 0.55rem;
   border-radius: 6px;
 }
 

@@ -3,7 +3,7 @@
 import { Link } from "react-router-dom"
 import { useState, useEffect, useRef } from "react"
 import PropTypes from "prop-types"
-import { getPosts, getProjects } from "../../utils/markdownLoader"
+import { getPosts, getProjects, getCachedPosts, getCachedProjects } from "../../utils/markdownLoader"
 import { ThumbnailPlaceholder } from "../ImagePlaceholder/ImagePlaceholder"
 import { getImageUrl } from "../../utils/placeholderImage"
 import styles from "./Home.module.css"
@@ -33,15 +33,18 @@ ArrowRight.propTypes = {
 }
 
 export default function Home() {
-  const [recentPosts, setRecentPosts] = useState([])
-  const [featuredProjects, setFeaturedProjects] = useState([])
-  const [loading, setLoading] = useState(true)
+  const cachedPosts = getCachedPosts()
+  const cachedProjects = getCachedProjects()
+  const [recentPosts, setRecentPosts] = useState(() => (cachedPosts ? cachedPosts.slice(0, 6) : []))
+  const [featuredProjects, setFeaturedProjects] = useState(() => (cachedProjects ? cachedProjects.slice(0, 4) : []))
+  const [loading, setLoading] = useState(!(cachedPosts && cachedProjects))
   const [activeTab, setActiveTab] = useState("posts")
   const [imageErrors, setImageErrors] = useState({})
   const [scrollProgress, setScrollProgress] = useState(0)
   const containerRef = useRef(null)
 
   useEffect(() => {
+    if (getCachedPosts() && getCachedProjects()) return
     const loadContent = async () => {
       try {
         const [allPosts, allProjects] = await Promise.all([getPosts(), getProjects()])
@@ -214,47 +217,39 @@ export default function Home() {
               </div>
 
               <div className={styles.appFrameBody}>
-                {activeTab === "posts" && (
-                  <ul className={styles.frameList}>
-                    {loading ? (
-                      <li className={styles.frameEmpty}>불러오는 중...</li>
-                    ) : (
-                      recentPosts.slice(0, 4).map((post) => (
-                        <li key={post.slug} className={styles.frameRow}>
-                          <Link to={`/posts/${post.slug}`} className={styles.frameRowLink}>
-                            <div className={styles.frameRowMain}>
-                              <span className={styles.frameBadge}>{post.category || "개발"}</span>
-                              <span className={styles.frameRowTitle}>{post.title}</span>
-                            </div>
-                            <time className={styles.frameRowMeta} dateTime={post.date}>
-                              {formatShortDate(post.date)}
-                            </time>
-                          </Link>
-                        </li>
-                      ))
-                    )}
+                {loading ? (
+                  <div className={styles.frameEmpty} aria-busy="true" />
+                ) : activeTab === "posts" ? (
+                  <ul key="posts" className={styles.frameList}>
+                    {recentPosts.slice(0, 4).map((post) => (
+                      <li key={post.slug} className={styles.frameRow}>
+                        <Link to={`/posts/${post.slug}`} className={styles.frameRowLink}>
+                          <div className={styles.frameRowMain}>
+                            <span className={styles.frameBadge}>{post.category || "개발"}</span>
+                            <span className={styles.frameRowTitle}>{post.title}</span>
+                          </div>
+                          <time className={styles.frameRowMeta} dateTime={post.date}>
+                            {formatShortDate(post.date)}
+                          </time>
+                        </Link>
+                      </li>
+                    ))}
                   </ul>
-                )}
-
-                {activeTab === "projects" && (
-                  <ul className={styles.frameList}>
-                    {loading ? (
-                      <li className={styles.frameEmpty}>불러오는 중...</li>
-                    ) : (
-                      featuredProjects.slice(0, 4).map((project) => (
-                        <li key={project.slug} className={styles.frameRow}>
-                          <Link to={`/projects/${project.slug}`} className={styles.frameRowLink}>
-                            <div className={styles.frameRowMain}>
-                              <span className={styles.frameBadge}>
-                                {project.type?.includes("팀") ? "Team" : "Solo"}
-                              </span>
-                              <span className={styles.frameRowTitle}>{project.title}</span>
-                            </div>
-                            <span className={styles.frameRowMeta}>{project.period || formatShortDate(project.date)}</span>
-                          </Link>
-                        </li>
-                      ))
-                    )}
+                ) : (
+                  <ul key="projects" className={styles.frameList}>
+                    {featuredProjects.slice(0, 4).map((project) => (
+                      <li key={project.slug} className={styles.frameRow}>
+                        <Link to={`/projects/${project.slug}`} className={styles.frameRowLink}>
+                          <div className={styles.frameRowMain}>
+                            <span className={styles.frameBadge}>
+                              {project.type?.includes("팀") ? "Team" : "Solo"}
+                            </span>
+                            <span className={styles.frameRowTitle}>{project.title}</span>
+                          </div>
+                          <span className={styles.frameRowMeta}>{project.period || formatShortDate(project.date)}</span>
+                        </Link>
+                      </li>
+                    ))}
                   </ul>
                 )}
               </div>

@@ -1,3 +1,23 @@
+@keyframes postReveal {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes postContentFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 .postDetailContainer {
   max-width: var(--max-width);
   margin: 0 auto;
@@ -28,6 +48,7 @@
 .postHero {
   margin-bottom: 1.5rem;
   position: relative;
+  animation: postReveal 340ms var(--ease-enter) both;
 }
 
 .postHeroContent {
@@ -212,6 +233,7 @@ html.dark-theme .tagPill:hover,
   gap: 2rem;
   position: relative;
   width: 100%;
+  animation: postContentFade 360ms var(--ease-enter) 70ms both;
 }
 
 .postContent {
@@ -365,6 +387,13 @@ html.dark-theme .tag:hover,
 
 .commentsSection {
   margin-top: 2.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .postHero,
+  .postContentWrapper {
+    animation: none;
+  }
 }
 
 /* 반응형 디자인 */
