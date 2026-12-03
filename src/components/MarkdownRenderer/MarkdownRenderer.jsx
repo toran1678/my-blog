@@ -209,23 +209,25 @@ function MarkdownRenderer({ content }) {
           img: (props) => {
             const { src: originalSrc, width: imageWidth } = parseImageSize(props.src || "")
             const imgSrc = getImageUrl(originalSrc)
+            const altText = (props.alt || "").trim()
+            const showCaption = Boolean(altText && altText !== "이미지" && altText.toLowerCase() !== "image")
 
             const wrapperStyle = imageWidth
-              ? { maxWidth: `min(100%, ${imageWidth}px)`, width: "100%" }
+              ? { maxWidth: `min(100%, ${imageWidth}px)` }
               : undefined
 
             return (
-              <div className="markdown-image-container fancy">
+              <figure className="markdown-image-container fancy">
                 <button
                   type="button"
                   className="image-wrapper"
                   style={wrapperStyle}
                   onClick={() => openLightbox(imgSrc, props.alt)}
-                  aria-label={props.alt ? `${props.alt} — 클릭하여 확대` : "이미지 클릭하여 확대"}
+                  aria-label={altText ? `${altText} — 클릭하여 확대` : "이미지 클릭하여 확대"}
                 >
                   <img
                     src={imgSrc}
-                    alt={props.alt || "이미지"}
+                    alt={altText || "이미지"}
                     className="markdown-image"
                     loading="lazy"
                     decoding="async"
@@ -254,11 +256,31 @@ function MarkdownRenderer({ content }) {
                     </svg>
                   </span>
                 </button>
-              </div>
+                {showCaption && <figcaption className="markdown-image-caption">{altText}</figcaption>}
+              </figure>
             )
           },
           p: ({ node, children, ...props }) => {
-            const hasInvalidChild = node?.children?.some?.((child) => 
+            const astChildren = node?.children || []
+            const imgCount = astChildren.filter(
+              (child) => child.type === "element" && child.tagName === "img"
+            ).length
+            const hasOnlyImagesAndSpace =
+              imgCount >= 2 &&
+              astChildren.every(
+                (child) =>
+                  (child.type === "element" && (child.tagName === "img" || child.tagName === "br")) ||
+                  (child.type === "text" && child.value.trim() === "")
+              )
+
+            if (hasOnlyImagesAndSpace) {
+              const filtered = React.Children.toArray(children).filter(
+                (child) => !(typeof child === "string" && child.trim() === "") && !(React.isValidElement(child) && child.type === "br")
+              )
+              return <div className="markdown-image-grid" {...props}>{filtered}</div>
+            }
+
+            const hasInvalidChild = astChildren.some?.((child) =>
               (child.type === "element" && child.tagName === "img") ||
               (child.type === "element" && child.tagName === "pre")
             )

@@ -19,12 +19,16 @@
   text-align: center;
   width: 100%;
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
 }
 
 .markdownContent :global(.markdown-image-container.fancy .image-wrapper) {
   position: relative;
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   max-width: 100%;
   padding: 0;
   margin: 0;
@@ -43,15 +47,48 @@
 }
 
 .markdownContent :global(.markdown-image) {
-  width: 100%;
+  width: auto;
   max-width: 100%;
+  max-height: min(62vh, 520px);
   height: auto;
   display: block;
+  object-fit: contain;
   transition: transform 350ms var(--ease);
 }
 
 .markdownContent :global(.markdown-image-container.fancy .image-wrapper:hover .markdown-image) {
   transform: scale(1.015);
+}
+
+.markdownContent :global(.markdown-image-caption) {
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--p-muted);
+  text-align: center;
+  max-width: 90%;
+}
+
+/* 연속 이미지 2열 그리드 배치 */
+.markdownContent :global(.markdown-image-grid) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 1.75rem 0;
+  align-items: start;
+}
+
+.markdownContent :global(.markdown-image-grid .markdown-image-container) {
+  margin: 0;
+  height: 100%;
+}
+
+.markdownContent :global(.markdown-image-grid .image-wrapper) {
+  width: 100%;
+}
+
+.markdownContent :global(.markdown-image-grid .markdown-image) {
+  width: 100%;
+  max-height: 360px;
 }
 
 /* 우측 상단 확대 아이콘 배지 */
@@ -451,16 +488,32 @@ html.dark-theme .blockquote p,
 
 /* 코드 */
 .inlineCode {
-  color: #e74c3c;
-  background: rgba(135, 131, 120, 0.15);
-  margin: 0 2px;
-  padding: 2px 1px;
-  border-radius: 4px;
-  border: none;
-  /* font-family: var(--font-mono); */
-  font-size: 0.92em;
-  line-height: 1.2;
-  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  font-weight: 500;
+  line-height: 1.4;
+  color: #0f172a;
+  background-color: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  margin: 0 0.14em;
+  padding: 0.14em 0.42em;
+  border-radius: 6px;
+  vertical-align: 0.02em;
+  overflow-wrap: anywhere;
+}
+
+.heading1 .inlineCode,
+.heading2 .inlineCode,
+.heading3 .inlineCode,
+.heading4 .inlineCode,
+.heading5 .inlineCode,
+.heading6 .inlineCode {
+  font-size: 0.84em;
+  font-weight: inherit;
+}
+
+.link .inlineCode {
+  color: inherit;
 }
 
 /* 단일 줄 코드블록을 인라인 형태로 축소 표시 */
@@ -472,9 +525,9 @@ html.dark-theme .blockquote p,
 /* 다크 모드 인라인 코드 */
 html.dark-theme .inlineCode,
 [data-theme="dark"] .inlineCode {
-  color: #eb5757;
-  background: rgba(135, 131, 120, 0.15);
-  border: none;
+  color: #e6edf3;
+  background-color: rgba(110, 118, 129, 0.22);
+  border-color: rgba(240, 246, 252, 0.14);
 }
 
 .codeBlockContainer {
@@ -628,37 +681,59 @@ html.dark-theme .copyNotification,
 
 /* 테이블 */
 .tableContainer {
-  margin: 2rem 0;
+  margin: 1.75rem 0;
   overflow-x: auto;
-  border-radius: var(--border-radius);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  background-color: var(--p-card);
+  box-shadow: none;
 }
 
 .table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.95rem;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  text-align: left;
 }
 
 .tableHead {
-  background-color: rgba(var(--primary-rgb), 0.1);
+  background-color: var(--p-surface);
 }
 
 .tableHeader {
-  padding: 0.8rem 1rem;
+  padding: 0.72rem 1rem;
   text-align: left;
+  font-size: 0.82rem;
   font-weight: 600;
-  color: var(--secondary-color);
-  border-bottom: 2px solid var(--primary-color);
+  letter-spacing: 0.01em;
+  color: var(--p-muted);
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
 }
 
-.tableRow:nth-child(even) {
-  background-color: rgba(var(--primary-rgb), 0.03);
+.tableRow {
+  transition: background-color 140ms var(--ease);
+}
+
+.tableBody .tableRow:hover {
+  background-color: var(--p-surface);
 }
 
 .tableCell {
-  padding: 0.8rem 1rem;
-  border-bottom: 1px solid var(--light-gray);
+  padding: 0.78rem 1rem;
+  color: var(--p-ink);
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+  word-break: keep-all;
+}
+
+.tableBody .tableRow:last-child .tableCell {
+  border-bottom: none;
+}
+
+.tableCell .inlineCode {
+  font-size: 0.84em;
 }
 
 /* 수평선 */
@@ -705,9 +780,27 @@ html.dark-theme .copyNotification,
     max-width: 100% !important;
   }
 
+  .markdownContent :global(.markdown-image) {
+    max-height: min(54vh, 380px);
+  }
+
+  .markdownContent :global(.markdown-image-grid) {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
   .markdownContent :global(.image-zoom-badge) {
     opacity: 1;
     transform: none;
+  }
+
+  .table {
+    font-size: 0.875rem;
+  }
+
+  .tableHeader,
+  .tableCell {
+    padding: 0.62rem 0.85rem;
   }
 }
 
@@ -753,7 +846,7 @@ html.dark-theme .copyNotification,
 
 /* 첫 문장이 인라인 코드로 시작해도 기본 크기를 유지 */
 .markdownContent > p:first-of-type code:first-child.inlineCode {
-  font-size: 0.92em;
+  font-size: 0.86em;
 }
 
 /* 코드 블록 내 줄 번호 스타일 */
